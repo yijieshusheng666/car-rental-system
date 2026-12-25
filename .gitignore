@@ -1,0 +1,17 @@
+# ---- IDE / 系统 ----
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# ---- 运行环境与日志 ----
+*.log
+.env
+.env.*
+!.env.example
+*.db
+*.mv.db
+
+# ---- 工作区数据 ----
+.workbuddy/

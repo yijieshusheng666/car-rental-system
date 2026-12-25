@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 40 600 280" width="600" height="280" role="img" aria-label="租车场景插画">
+  <!-- 地面：透视日历网格 -->
+  <polygon points="50,305 548,305 503,215 95,215" fill="#F3F8FF"/>
+  <g stroke="#DCE9F7" stroke-width="1.5" fill="none">
+    <path d="M78 245H522M57 275H543"/>
+    <path d="M95 215 50 305M163 215 133 305M231 215 216 305M299 215 299 305M367 215 382 305M435 215 465 305M503 215 548 305"/>
+  </g>
+  <g fill="#B7D3F0" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13" text-anchor="middle">
+    <text x="92" y="295">1</text>
+    <text x="175" y="295">2</text>
+    <text x="257" y="295">3</text>
+    <text x="340" y="295">4</text>
+    <text x="423" y="295">5</text>
+    <text x="506" y="295">6</text>
+  </g>
+  <circle cx="257" cy="245" r="5" fill="#F9C23E"/>
+
+  <!-- 装饰植物（淡色，无描边） -->
+  <g fill="#CFE8F8">
+    <path d="M62 305c-30-22-40-54-30-84 22 12 36 44 30 84z"/>
+    <path d="M88 305c-10-32-6-64 10-88 16 22 14 58-10 88z"/>
+  </g>
+  <g fill="#FDE9AE">
+    <path d="M520 305c20-26 24-56 12-82-20 14-28 48-12 82z"/>
+    <path d="M548 305c26-14 36-44 34-72-24 8-38 40-34 72z"/>
+  </g>
+
+  <!-- 车辆投影 -->
+  <ellipse cx="296" cy="282" rx="192" ry="9" fill="#DCE8F5"/>
+
+  <!-- 车辆（扁平侧视，暖黄） -->
+  <g transform="translate(110,88) scale(1.55)">
+    <path d="M14 96c0-9 4-15 12-17l38-6h100l40 6c8 2 12 8 12 17v6c0 5-4 8-9 8H23c-5 0-9-3-9-8z" fill="#F9C23E"/>
+    <path d="M78 73 96 50c3-4 8-6 14-6h34c8 0 13 3 17 8l18 21z" fill="#34495E"/>
+    <rect x="122" y="44" width="9" height="29" fill="#F9C23E"/>
+    <rect x="14" y="82" width="16" height="7" rx="3" fill="#FFF6DA"/>
+    <rect x="210" y="82" width="16" height="7" rx="3" fill="#E5532D"/>
+    <rect x="92" y="90" width="54" height="4" rx="2" fill="#E8AE2C"/>
+    <circle cx="60" cy="104" r="19" fill="#2E3A46"/>
+    <circle cx="60" cy="104" r="8" fill="#C8D2DD"/>
+    <circle cx="180" cy="104" r="19" fill="#2E3A46"/>
+    <circle cx="180" cy="104" r="8" fill="#C8D2DD"/>
+  </g>
+
+  <!-- 人物投影 -->
+  <ellipse cx="396" cy="302" rx="46" ry="6" fill="#DCE8F5"/>
+
+  <!-- 人物（几何扁平，亮蓝西装） -->
+  <g transform="translate(345,64) scale(1.1)">
+    <path d="M28 150 12 208l10 3 20-59z" fill="#0F6FCB"/>
+    <rect x="4" y="206" width="24" height="9" rx="4" fill="#2E3A46"/>
+    <path d="M18 64 4 116l10 4 14-48z" fill="#0F6FCB"/>
+    <path d="M16 60h38l4 92H12z" fill="#1890FF"/>
+    <path d="M30 60h12l-6 30z" fill="#FFFFFF"/>
+    <path d="M36 150l18 56 10-3-14-55z" fill="#1890FF"/>
+    <rect x="48" y="202" width="24" height="9" rx="4" fill="#2E3A46"/>
+    <path d="M52 64l14 50-10 4-14-46z" fill="#1890FF"/>
+    <circle cx="61" cy="118" r="6" fill="#F2C19E"/>
+    <path d="M60 124v-7a7 7 0 0 1 14 0v7h-4v-7a3 3 0 0 0-6 0v7z" fill="#0B5FAE"/>
+    <rect x="46" y="124" width="48" height="34" rx="4" fill="#0B5FAE"/>
+    <rect x="30" y="50" width="10" height="12" fill="#E8B48F"/>
+    <circle cx="36" cy="38" r="17" fill="#F2C19E"/>
+    <path d="M18.5 38a17.5 17.5 0 0 1 35 0z" fill="#2E3A46"/>
+  </g>
+</svg>

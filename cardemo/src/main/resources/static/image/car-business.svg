@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140" width="240" height="140" role="img" aria-label="商务型轿车">
+  <ellipse cx="120" cy="125" rx="94" ry="6" fill="#E6EEF7"/>
+  <path d="M14 96c0-9 4-15 12-17l38-6h100l40 6c8 2 12 8 12 17v6c0 5-4 8-9 8H23c-5 0-9-3-9-8z" fill="#F9C23E"/>
+  <path d="M78 73 96 50c3-4 8-6 14-6h34c8 0 13 3 17 8l18 21z" fill="#34495E"/>
+  <rect x="122" y="44" width="9" height="29" fill="#F9C23E"/>
+  <rect x="14" y="82" width="16" height="7" rx="3" fill="#FFF6DA"/>
+  <rect x="210" y="82" width="16" height="7" rx="3" fill="#E5532D"/>
+  <rect x="92" y="90" width="54" height="4" rx="2" fill="#E8AE2C"/>
+  <circle cx="60" cy="104" r="19" fill="#2E3A46"/>
+  <circle cx="60" cy="104" r="8" fill="#C8D2DD"/>
+  <circle cx="180" cy="104" r="19" fill="#2E3A46"/>
+  <circle cx="180" cy="104" r="8" fill="#C8D2DD"/>
+</svg>

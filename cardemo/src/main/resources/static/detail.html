@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>车辆详情 - 易租车</title>
+    <link rel="stylesheet" href="css/portal.css">
+    <style>
+        .detail-top { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+
+        .gallery { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+        .gallery-main {
+            flex: 1;
+            min-height: 300px;
+            background: linear-gradient(180deg, #F5FAFF 0%, #FFFDF6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px;
+        }
+        .gallery-main img { max-height: 220px; width: auto; }
+        .gallery-foot { display: flex; gap: 10px; flex-wrap: wrap; padding: 18px 24px; border-top: 1px solid var(--line-soft); }
+
+        .info-panel { padding: 32px; display: flex; flex-direction: column; }
+        .car-title { font-size: 28px; font-weight: 700; }
+        .car-subtitle { color: var(--t2); font-size: 14px; margin-top: 6px; }
+
+        .rating-row { display: flex; align-items: center; gap: 14px; margin: 20px 0; padding: 16px 0; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+        .rating-score { font-size: 30px; font-weight: 700; color: var(--price); line-height: 1; }
+        .rating-meta { font-size: 13px; color: var(--t2); margin-top: 4px; }
+
+        .price-block { margin-bottom: 22px; }
+        .price-label { font-size: 13px; color: var(--t3); margin-bottom: 6px; }
+        .price-line { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+        .price-old { font-size: 15px; color: var(--t3); text-decoration: line-through; }
+
+        .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+        .spec {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            background: var(--fill-soft);
+            border-radius: var(--r-sm);
+        }
+        .spec .ico { width: 20px; height: 20px; color: var(--nav); }
+        .spec-label { font-size: 12px; color: var(--t3); line-height: 1.4; }
+        .spec-value { font-size: 14px; font-weight: 500; line-height: 1.4; }
+
+        .booking-band { margin-bottom: 24px; }
+        .booking-form { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 24px; }
+        .booking-form .field { flex: 1 1 200px; }
+        .fee-row-inline { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+        .fee-items { display: flex; gap: 28px; flex-wrap: wrap; }
+        .fee-item { font-size: 14px; color: var(--t2); }
+        .fee-item b { color: var(--t1); font-weight: 600; margin-left: 6px; }
+        .fee-total { display: flex; align-items: baseline; gap: 12px; }
+        .fee-total .label { font-size: 14px; color: var(--t2); }
+        .fee-total .num { font-size: 30px; font-weight: 700; color: var(--price); line-height: 1; }
+
+        .config-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .config-item { display: flex; align-items: center; gap: 8px; padding: 12px 14px; background: var(--fill-soft); border-radius: var(--r-sm); font-size: 14px; }
+        .config-item .ico { width: 16px; height: 16px; color: var(--ok); }
+
+        @media (max-width: 1100px) {
+            .detail-top { grid-template-columns: 1fr; }
+            .config-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body data-nav="cars">
+<script src="js/portal.js"></script>
+
+<section class="page-head">
+    <div class="container">
+        <h1>车辆详情</h1>
+        <p>查看详细车辆信息，选择最适合您的座驾</p>
+    </div>
+</section>
+
+<div class="crumb">
+    <a href="index.html">首页</a><span class="sep">/</span>
+    <a href="cars.html">全部车型</a><span class="sep">/</span>
+    <span id="breadcrumbCarName">车辆详情</span>
+</div>
+
+<div class="page-body">
+    <div class="container">
+
+        <!-- 车辆概览 -->
+        <div class="detail-top">
+            <div class="card gallery">
+                <div class="gallery-main">
+                    <img id="mainImage" src="image/car-economy.svg" alt="车辆外观">
+                </div>
+                <div class="gallery-foot">
+                    <span class="pill pill-ok" id="pill1"></span>
+                    <span class="pill pill-blue" id="pill2"></span>
+                    <span class="pill" id="pill3"></span>
+                </div>
+            </div>
+
+            <div class="card info-panel">
+                <h1 class="car-title" id="carName">丰田卡罗拉</h1>
+                <p class="car-subtitle" id="carSubtitle">2022款 1.2T CVT豪华版</p>
+
+                <div class="rating-row">
+                    <div class="rating-score" id="ratingScore">4.8</div>
+                    <div>
+                        <div class="stars" id="ratingStars">★★★★★</div>
+                        <div class="rating-meta" id="ratingCount">128 条评价</div>
+                    </div>
+                </div>
+
+                <div class="price-block">
+                    <div class="price-label">日租金</div>
+                    <div class="price-line">
+                        <span class="price price-lg" id="currentPrice">¥128</span>
+                        <span style="color:var(--t3);font-size:14px;">/天</span>
+                        <span class="price-old" id="originalPrice">¥158/天</span>
+                        <span class="pill pill-yellow">限时优惠</span>
+                    </div>
+                </div>
+
+                <div class="specs-grid">
+                    <div class="spec"><span id="icoType"></span><div><div class="spec-label">车型</div><div class="spec-value" id="specType">经济型</div></div></div>
+                    <div class="spec"><span id="icoGear"></span><div><div class="spec-label">变速箱</div><div class="spec-value" id="specTransmission">自动挡</div></div></div>
+                    <div class="spec"><span id="icoSeats"></span><div><div class="spec-label">座位数</div><div class="spec-value" id="specSeats">5座</div></div></div>
+                    <div class="spec"><span id="icoFuel"></span><div><div class="spec-label">燃油类型</div><div class="spec-value">汽油</div></div></div>
+                </div>
+
+                <div class="row" style="margin-top:auto;">
+                    <a class="btn btn-yellow btn-lg" id="btnBookNow" href="#bookingBand">立即预订</a>
+                    <button class="btn btn-lg" id="btnContact" type="button">联系客服</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 预订 -->
+        <div class="card booking-band" id="bookingBand">
+            <h2 class="card-title">预订信息</h2>
+            <div class="booking-form">
+                <div class="field">
+                    <label for="pickupTime">取车时间</label>
+                    <input type="datetime-local" class="input" id="pickupTime">
+                </div>
+                <div class="field">
+                    <label for="returnTime">还车时间</label>
+                    <input type="datetime-local" class="input" id="returnTime">
+                </div>
+                <div class="field">
+                    <label for="pickupStore">取车门店</label>
+                    <select class="select" id="pickupStore">
+                        <option>市中心总店</option>
+                        <option>机场店</option>
+                        <option>火车站店</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="fee-row-inline">
+                <div class="fee-items">
+                    <div class="fee-item">日租金 × <span id="daysCount">1</span> 天<b id="rentalPrice">¥128</b></div>
+                    <div class="fee-item">保险费用<b id="insurancePrice">免费</b></div>
+                    <div class="fee-item">服务费<b>¥20</b></div>
+                </div>
+                <div class="fee-total">
+                    <span class="label">应付总额</span>
+                    <span class="num" id="totalPrice">¥148</span>
+                    <button class="btn btn-yellow btn-lg" id="btnReserve" type="button">立即预订</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 车辆配置 -->
+        <div class="card mb-24">
+            <h2 class="card-title">车辆配置</h2>
+            <div class="config-grid" id="configGrid"></div>
+        </div>
+
+        <!-- 保险服务 -->
+        <div class="card mb-24">
+            <h2 class="card-title">保险服务</h2>
+            <div class="option-list" id="insuranceList">
+                <div class="option selected" data-price="0">
+                    <div>
+                        <div class="option-name">基本保险（含）</div>
+                        <div class="option-desc">交强险 + 第三者责任险（50万）</div>
+                    </div>
+                    <div class="option-price free">免费</div>
+                </div>
+                <div class="option" data-price="30">
+                    <div>
+                        <div class="option-name">全面保障</div>
+                        <div class="option-desc">基本保险 + 车损险 + 不计免赔</div>
+                    </div>
+                    <div class="option-price">+¥30/天</div>
+                </div>
+                <div class="option" data-price="50">
+                    <div>
+                        <div class="option-name">尊享保障</div>
+                        <div class="option-desc">全面保障 + 人身意外险 + 道路救援</div>
+                    </div>
+                    <div class="option-price">+¥50/天</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 用户评价 -->
+        <div class="card">
+            <h2 class="card-title">用户评价</h2>
+            <div class="grid grid-3" id="reviewsGrid"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = 'http://localhost:8080/api';
+    const $ = (id) => document.getElementById(id);
+
+    $('icoType').innerHTML = Portal.icon('car', 20);
+    $('icoGear').innerHTML = Portal.icon('gauge', 20);
+    $('icoSeats').innerHTML = Portal.icon('users', 20);
+    $('icoFuel').innerHTML = Portal.icon('zap', 20);
+
+    $('pill1').innerHTML = Portal.icon('shield', 13) + '车况认证';
+    $('pill2').innerHTML = Portal.icon('check', 13) + '满油取车';
+    $('pill3').innerHTML = Portal.icon('refresh', 13) + '免费取消';
+
+    /* ---------- 车辆数据 ---------- */
+    const CAR_IMG = {
+        economy: 'image/car-economy.svg',
+        suv: 'image/car-suv.svg',
+        business: 'image/car-business.svg',
+        luxury: 'image/car-luxury.svg',
+        mpv: 'image/car-mpv.svg'
+    };
+
+    const carData = {
+        corolla: { name: '丰田卡罗拉', subtitle: '2022款 1.2T CVT豪华版', price: 128, rating: 4.8, reviews: 128, type: '经济型', img: 'economy', transmission: '自动挡', seats: '5座' },
+        crv: { name: '本田CR-V', subtitle: '2023款 1.5T CVT两驱舒适版', price: 268, rating: 4.9, reviews: 256, type: 'SUV', img: 'suv', transmission: '自动挡', seats: '5座' },
+        passat: { name: '大众帕萨特', subtitle: '2022款 2.0T DSG豪华版', price: 238, rating: 4.7, reviews: 168, type: '商务型', img: 'business', transmission: '自动挡', seats: '5座' },
+        bmw5: { name: '宝马5系', subtitle: '2023款 530Li 领先型', price: 688, rating: 4.9, reviews: 98, type: '豪华型', img: 'luxury', transmission: '自动挡', seats: '5座' },
+        gl8: { name: '别克GL8', subtitle: '2023款 ES陆尊 653T 豪华型', price: 388, rating: 4.8, reviews: 152, type: 'MPV', img: 'mpv', transmission: '自动挡', seats: '7座' }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const carId = params.get('car') || 'corolla';
+    const car = carData[carId] || carData.corolla;
+
+    $('carName').textContent = car.name;
+    $('breadcrumbCarName').textContent = car.name;
+    $('carSubtitle').textContent = car.subtitle;
+    $('ratingScore').textContent = car.rating;
+    $('ratingCount').textContent = car.reviews + ' 条评价';
+    $('currentPrice').textContent = '¥' + car.price;
+    $('originalPrice').textContent = '¥' + Math.round(car.price * 1.24) + '/天';
+    $('specType').textContent = car.type;
+    $('specTransmission').textContent = car.transmission;
+    $('specSeats').textContent = car.seats;
+    $('mainImage').src = CAR_IMG[car.img];
+    $('mainImage').alt = car.name;
+
+    /* ---------- 车辆配置 ---------- */
+    const CONFIGS = ['空调', '导航系统', '蓝牙电话', '倒车雷达', '安全气囊', 'ABS防抱死', 'ESP车身稳定', 'USB充电口'];
+    $('configGrid').innerHTML = CONFIGS.map(c =>
+        `<div class="config-item">${Portal.icon('check', 16)}<span>${c}</span></div>`).join('');
+
+    /* ---------- 时间与费用 ---------- */
+    function formatDate(date) {
+        const p = (n) => String(n).padStart(2, '0');
+        return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}T${p(date.getHours())}:${p(date.getMinutes())}`;
+    }
+
+    (function setDefaultDates() {
+        const pickup = new Date();
+        pickup.setHours(10, 0, 0, 0);
+        const ret = new Date(pickup);
+        ret.setDate(ret.getDate() + 1);
+        $('pickupTime').value = formatDate(pickup);
+        $('returnTime').value = formatDate(ret);
+    })();
+
+    let insurancePrice = 0;
+
+    function calculateTotal() {
+        const pickup = new Date($('pickupTime').value);
+        const ret = new Date($('returnTime').value);
+        let days = Math.ceil((ret - pickup) / (1000 * 60 * 60 * 24));
+        if (!(days > 0)) days = 1;
+        const rental = car.price * days;
+        const insurance = insurancePrice * days;
+        $('daysCount').textContent = days;
+        $('rentalPrice').textContent = '¥' + rental;
+        $('insurancePrice').textContent = insurance > 0 ? '¥' + insurance : '免费';
+        $('totalPrice').textContent = '¥' + (rental + insurance + 20);
+    }
+
+    $('pickupTime').addEventListener('change', calculateTotal);
+    $('returnTime').addEventListener('change', calculateTotal);
+    calculateTotal();
+
+    document.querySelectorAll('#insuranceList .option').forEach(item => {
+        item.addEventListener('click', function () {
+            document.querySelectorAll('#insuranceList .option').forEach(i => i.classList.remove('selected'));
+            this.classList.add('selected');
+            insurancePrice = parseInt(this.dataset.price, 10) || 0;
+            calculateTotal();
+        });
+    });
+
+    /* ---------- 跳转下单 ---------- */
+    function goOrder() {
+        window.location.href = 'order.html?car=' + carId + '&price=' + car.price +
+            '&name=' + encodeURIComponent(car.name) + '&type=' + encodeURIComponent(car.type) +
+            '&brand=' + encodeURIComponent(car.name.substring(0, 2)) +
+            '&seats=' + encodeURIComponent(car.seats) + '&transmission=' + encodeURIComponent(car.transmission);
+    }
+
+    $('btnBookNow').addEventListener('click', function (e) {
+        e.preventDefault();
+        document.getElementById('bookingBand').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    $('btnReserve').addEventListener('click', goOrder);
+    $('btnContact').addEventListener('click', function () {
+        Portal.toast('客服热线 400-616-6666，为您服务', 'info');
+    });
+
+    /* ---------- 评价 ---------- */
+    const FALLBACK_REVIEWS = [
+        { userName: '张**', rating: 5, content: '车况很好，很新，开起来很舒服。服务态度也很好，取还车都很方便。下次还会选择这家租车！', createTime: '2024-01-15' },
+        { userName: '李**', rating: 5, content: '性价比很高，油耗低，适合城市代步。车内干净整洁，没有任何异味。推荐！', createTime: '2024-01-10' },
+        { userName: '王**', rating: 4, content: '整体不错，就是取车的时候排队时间有点长。车子本身没问题，很好开。', createTime: '2024-01-05' }
+    ];
+
+    function starRow(n) { return '★'.repeat(n) + '☆'.repeat(5 - n); }
+
+    function renderReviews(list) {
+        $('reviewsGrid').innerHTML = list.slice(0, 3).map(r => {
+            const name = r.userName || '匿名用户';
+            const date = r.createTime ? String(r.createTime).slice(0, 10) : '';
+            return `
+                <div class="review-card">
+                    <div class="review-head">
+                        <div class="avatar">${Portal.escapeHtml(name.charAt(0))}</div>
+                        <div>
+                            <div class="review-name">${Portal.escapeHtml(name)}</div>
+                            <div class="stars">${starRow(r.rating || 5)}</div>
+                        </div>
+                    </div>
+                    <p class="review-text">${Portal.escapeHtml(r.content || '')}</p>
+                    <div class="review-date">${date}</div>
+                </div>`;
+        }).join('');
+    }
+
+    (async function loadReviews() {
+        try {
+            const res = await fetch(API_BASE + '/review');
+            const data = await res.json();
+            if (data.code === 200 && data.data && data.data.length) {
+                renderReviews(data.data);
+                return;
+            }
+        } catch (err) {
+            console.log('加载评价失败，使用本地示例', err);
+        }
+        renderReviews(FALLBACK_REVIEWS);
+    })();
+</script>
+</body>
+</html>

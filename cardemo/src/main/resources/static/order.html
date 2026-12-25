@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的订单 - 易租车</title>
+    <link rel="stylesheet" href="css/portal.css">
+    <style>
+        .car-brief { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+        .car-brief .thumb {
+            width: 200px;
+            height: 120px;
+            flex: none;
+            background: linear-gradient(180deg, #F5FAFF 0%, #FFFDF6 100%);
+            border-radius: var(--r-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+        .car-brief .thumb img { max-height: 92px; width: auto; }
+        .car-brief .name { font-size: 20px; font-weight: 600; }
+        .car-brief .specs { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--t2); font-size: 14px; margin-top: 8px; }
+        .car-brief .specs span { display: inline-flex; align-items: center; gap: 5px; }
+        .car-brief .specs .ico { width: 15px; height: 15px; color: var(--t3); }
+
+        .fee-bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+        .fee-items { display: flex; gap: 28px; flex-wrap: wrap; }
+        .fee-item { font-size: 14px; color: var(--t2); }
+        .fee-item b { color: var(--t1); font-weight: 600; margin-left: 6px; }
+        .fee-total { display: flex; align-items: baseline; gap: 14px; }
+        .fee-total .label { font-size: 14px; color: var(--t2); }
+        .fee-total .num { font-size: 30px; font-weight: 700; color: var(--price); line-height: 1; }
+
+        .agreement { font-size: 12px; color: var(--t3); text-align: center; margin-top: 14px; }
+        .agreement a { color: var(--blue); }
+
+        .stack { display: flex; flex-direction: column; gap: 24px; }
+
+        /* 订单列表 */
+        .order-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            border: 1px solid var(--line);
+            border-radius: var(--r);
+            background: #fff;
+            flex-wrap: wrap;
+        }
+        .order-item + .order-item { margin-top: 16px; }
+        .order-item .thumb {
+            width: 132px;
+            height: 84px;
+            flex: none;
+            background: linear-gradient(180deg, #F5FAFF 0%, #FFFDF6 100%);
+            border-radius: var(--r-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+        }
+        .order-item .thumb img { max-height: 64px; width: auto; }
+        .order-main { flex: 1; min-width: 220px; }
+        .order-car-name { font-size: 17px; font-weight: 600; }
+        .order-meta { font-size: 13px; color: var(--t2); margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+        .order-meta span { display: inline-flex; align-items: center; gap: 5px; }
+        .order-meta .ico { width: 14px; height: 14px; color: var(--t3); }
+        .order-right { text-align: right; min-width: 160px; }
+        .order-price { font-size: 22px; font-weight: 700; color: var(--price); line-height: 1.2; }
+        .order-date { font-size: 12px; color: var(--t3); margin-top: 4px; }
+        .order-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+
+        .detail-row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; font-size: 14px; }
+        .detail-row .k { color: var(--t2); }
+        .detail-row .v { font-weight: 500; text-align: right; }
+        .detail-block-title { font-size: 14px; font-weight: 600; color: var(--t1); margin: 20px 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); }
+
+        .star-pick { display: flex; justify-content: center; gap: 8px; margin-bottom: 20px; }
+        .star-btn { background: none; border: 0; font-size: 32px; line-height: 1; color: var(--line); transition: color .2s; padding: 2px; }
+        .star-btn.active { color: var(--yellow); }
+    </style>
+</head>
+<body data-nav="order">
+<script src="js/portal.js"></script>
+
+<section class="page-head">
+    <div class="container">
+        <h1 id="pageTitle">我的订单</h1>
+        <p id="pageSubtitle">查看订单状态，管理您的租车行程</p>
+    </div>
+</section>
+
+<div class="crumb">
+    <a href="index.html">首页</a><span class="sep">/</span>
+    <a href="cars.html">全部车型</a><span class="sep">/</span>
+    <span id="breadcrumbCarName">我的订单</span>
+</div>
+
+<div class="page-body">
+    <div class="container">
+
+        <!-- ========== 下单模式 ========== -->
+        <div id="orderFormContainer" style="display:none;">
+            <div class="steps">
+                <div class="step done"><span class="step-num">✓</span>选择车辆</div>
+                <span class="step-line"></span>
+                <div class="step active"><span class="step-num">2</span>填写订单</div>
+                <span class="step-line"></span>
+                <div class="step"><span class="step-num">3</span>支付订单</div>
+                <span class="step-line"></span>
+                <div class="step"><span class="step-num">4</span>完成预订</div>
+            </div>
+
+            <div class="stack">
+                <div class="card">
+                    <h2 class="card-title">车辆信息</h2>
+                    <div class="car-brief">
+                        <div class="thumb"><img id="carImage" src="image/car-economy.svg" alt="车辆外观"></div>
+                        <div>
+                            <div class="name" id="carName">丰田卡罗拉</div>
+                            <div class="specs">
+                                <span id="specType"></span>
+                                <span id="specGear"></span>
+                                <span id="specSeats"></span>
+                                <span id="specBrand"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">租车时间与门店</h2>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="pickupTime">取车时间</label>
+                            <input type="datetime-local" class="input" id="pickupTime">
+                        </div>
+                        <div class="field">
+                            <label for="returnTime">还车时间</label>
+                            <input type="datetime-local" class="input" id="returnTime">
+                        </div>
+                        <div class="field">
+                            <label for="pickupStore">取车门店</label>
+                            <select class="select" id="pickupStore">
+                                <option>市中心总店</option>
+                                <option>机场店</option>
+                                <option>火车站店</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="returnStore">还车门店</label>
+                            <select class="select" id="returnStore">
+                                <option>同取车门店</option>
+                                <option>机场店</option>
+                                <option>火车站店</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">联系人信息</h2>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="userName">姓名</label>
+                            <input type="text" class="input" id="userName" placeholder="请输入您的姓名">
+                        </div>
+                        <div class="field">
+                            <label for="userPhone">手机号</label>
+                            <input type="tel" class="input" id="userPhone" placeholder="请输入您的手机号" maxlength="11">
+                        </div>
+                        <div class="field">
+                            <label for="userIdCard">身份证号</label>
+                            <input type="text" class="input" id="userIdCard" placeholder="请输入您的身份证号">
+                        </div>
+                        <div class="field">
+                            <label for="userLicense">驾驶证号</label>
+                            <input type="text" class="input" id="userLicense" placeholder="请输入您的驾驶证号">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">保险服务</h2>
+                    <div class="option-list" id="insuranceList">
+                        <div class="option selected" data-price="0">
+                            <div>
+                                <div class="option-name">基本保险（含）</div>
+                                <div class="option-desc">交强险 + 第三者责任险（50万）</div>
+                            </div>
+                            <div class="option-price free">免费</div>
+                        </div>
+                        <div class="option" data-price="30">
+                            <div>
+                                <div class="option-name">全面保障</div>
+                                <div class="option-desc">基本保险 + 车损险 + 不计免赔</div>
+                            </div>
+                            <div class="option-price">+¥30/天</div>
+                        </div>
+                        <div class="option" data-price="50">
+                            <div>
+                                <div class="option-name">尊享保障</div>
+                                <div class="option-desc">全面保障 + 人身意外险 + 道路救援</div>
+                            </div>
+                            <div class="option-price">+¥50/天</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">支付方式</h2>
+                    <div class="option-grid" id="paymentMethods">
+                        <div class="option-tile selected" data-method="wechat">
+                            <span id="payIco1"></span>
+                            <span class="name">微信支付</span>
+                        </div>
+                        <div class="option-tile" data-method="alipay">
+                            <span id="payIco2"></span>
+                            <span class="name">支付宝</span>
+                        </div>
+                        <div class="option-tile" data-method="card">
+                            <span id="payIco3"></span>
+                            <span class="name">银行卡</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">费用明细</h2>
+                    <div class="fee-bar">
+                        <div class="fee-items">
+                            <div class="fee-item">日租金 × <span id="daysCount">1</span> 天<b id="rentalPrice">¥128</b></div>
+                            <div class="fee-item">保险费用<b id="insurancePrice">免费</b></div>
+                            <div class="fee-item">服务费<b>¥20</b></div>
+                        </div>
+                        <div class="fee-total">
+                            <span class="label">应付总额</span>
+                            <span class="num" id="totalPrice">¥148</span>
+                            <button class="btn btn-yellow btn-lg" id="btnPay" type="button">确认支付</button>
+                        </div>
+                    </div>
+                    <p class="agreement">点击支付即表示同意<a href="javascript:void(0)">《租车服务协议》</a>和<a href="javascript:void(0)">《用户隐私政策》</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 订单列表模式 ========== -->
+        <div id="orderHistory" style="display:none;">
+            <div class="card">
+                <div class="row-between mb-16">
+                    <h2 class="card-title" style="margin-bottom:0;border:0;padding:0;">订单列表</h2>
+                    <span class="t-muted" style="font-size:14px;">共 <b id="orderCount" class="t-price">0</b> 个订单</span>
+                </div>
+                <div id="orderList"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 支付成功 -->
+<div class="modal" id="successModal">
+    <div class="modal-box modal-center">
+        <div class="modal-icon" id="modalIcon"></div>
+        <h2 class="modal-title">支付成功</h2>
+        <p class="modal-text">您的订单已成功支付，请按时前往门店取车。<br>祝您用车愉快！</p>
+        <div class="notice" style="justify-content:center;">
+            <span>订单号：<b id="orderNumber"></b></span>
+        </div>
+        <div class="mt-12"><span class="pill pill-ok">已支付</span></div>
+        <div class="modal-actions">
+            <button class="btn btn-yellow" type="button" onclick="window.location.href='order.html'">查看订单</button>
+        </div>
+    </div>
+</div>
+
+<!-- 退订确认 -->
+<div class="modal" id="refundModal">
+    <div class="modal-box modal-center">
+        <div class="modal-icon warn" id="refundIcon"></div>
+        <h3 class="modal-title">确认退订</h3>
+        <p class="modal-text">退订后款项将原路退回，预计 1 - 3 个工作日到账</p>
+        <div class="fee" style="text-align:center;">
+            <div class="t-muted" style="font-size:13px;">退款金额</div>
+            <div class="t-price" style="font-size:26px;font-weight:700;" id="refundAmount">¥0</div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn" id="cancelRefund" type="button">取消</button>
+            <button class="btn btn-danger" id="confirmRefund" type="button">确认退订</button>
+        </div>
+    </div>
+</div>
+
+<!-- 订单详情 -->
+<div class="modal" id="orderDetailModal">
+    <div class="modal-box wide">
+        <div class="modal-head">
+            <h3>订单详情</h3>
+            <button class="modal-close" id="closeOrderDetail" type="button">&times;</button>
+        </div>
+        <div class="car-brief" style="gap:16px;">
+            <div class="thumb" style="width:150px;height:92px;"><img src="image/car-economy.svg" alt="车辆"></div>
+            <div>
+                <div class="name" id="detailCarName">丰田卡罗拉</div>
+                <div class="t-muted" style="font-size:14px;margin-top:4px;" id="detailCarType">-</div>
+            </div>
+        </div>
+
+        <div class="detail-block-title">租车时间</div>
+        <div class="detail-row"><span class="k">取车时间</span><span class="v" id="detailPickupTime"></span></div>
+        <div class="detail-row"><span class="k">还车时间</span><span class="v" id="detailReturnTime"></span></div>
+
+        <div class="detail-block-title">联系人信息</div>
+        <div class="detail-row"><span class="k">姓名</span><span class="v" id="detailName"></span></div>
+        <div class="detail-row"><span class="k">手机号</span><span class="v" id="detailPhone"></span></div>
+        <div class="detail-row"><span class="k">身份证号</span><span class="v" id="detailIdCard"></span></div>
+        <div class="detail-row"><span class="k">驾驶证号</span><span class="v" id="detailLicense"></span></div>
+
+        <div class="detail-block-title">费用明细</div>
+        <div class="detail-row"><span class="k">订单编号</span><span class="v" id="detailOrderId"></span></div>
+        <div class="detail-row"><span class="k">下单时间</span><span class="v" id="detailDate"></span></div>
+        <div class="detail-row" style="align-items:baseline;">
+            <span class="k">实付金额</span>
+            <span class="t-price" style="font-size:20px;font-weight:700;" id="detailTotal"></span>
+        </div>
+    </div>
+</div>
+
+<!-- 评价 -->
+<div class="modal" id="reviewModal">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3>订单评价</h3>
+            <button class="modal-close" id="closeReview" type="button">&times;</button>
+        </div>
+        <div class="star-pick" id="reviewStarsSelect">
+            <button class="star-btn" data-star="1" type="button">★</button>
+            <button class="star-btn" data-star="2" type="button">★</button>
+            <button class="star-btn" data-star="3" type="button">★</button>
+            <button class="star-btn" data-star="4" type="button">★</button>
+            <button class="star-btn" data-star="5" type="button">★</button>
+        </div>
+        <textarea class="textarea" id="reviewText" rows="5" placeholder="请分享您的租车体验..."></textarea>
+        <div class="modal-actions">
+            <button class="btn" id="cancelReview" type="button">取消</button>
+            <button class="btn btn-yellow" id="submitReview" type="button">提交评价</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = 'http://localhost:8080/api';
+    const $ = (id) => document.getElementById(id);
+    let orders = [];
+
+    $('modalIcon').innerHTML = Portal.icon('check', 28);
+    $('refundIcon').innerHTML = Portal.icon('alert', 28);
+    $('payIco1').innerHTML = Portal.icon('message', 26);
+    $('payIco2').innerHTML = Portal.icon('wallet', 26);
+    $('payIco3').innerHTML = Portal.icon('card', 26);
+
+    /* ---------- 车辆数据 ---------- */
+    const CAR_IMG = {
+        economy: 'image/car-economy.svg',
+        suv: 'image/car-suv.svg',
+        business: 'image/car-business.svg',
+        luxury: 'image/car-luxury.svg',
+        mpv: 'image/car-mpv.svg'
+    };
+    const TYPE_IMG = { '经济型': 'economy', 'SUV': 'suv', '商务型': 'business', '豪华型': 'luxury', 'MPV': 'mpv' };
+
+    const carData = {
+        corolla: { name: '丰田卡罗拉', price: 128, type: '经济型', transmission: '自动挡', seats: '5座', brand: '丰田' },
+        crv: { name: '本田CR-V', price: 268, type: 'SUV', transmission: '自动挡', seats: '5座', brand: '本田' },
+        passat: { name: '大众帕萨特', price: 238, type: '商务型', transmission: '自动挡', seats: '5座', brand: '大众' },
+        bmw5: { name: '宝马5系', price: 688, type: '豪华型', transmission: '自动挡', seats: '5座', brand: '宝马' },
+        gl8: { name: '别克GL8', price: 388, type: 'MPV', transmission: '自动挡', seats: '7座', brand: '别克' }
+    };
+
+    function formatDate(date) {
+        const p = (n) => String(n).padStart(2, '0');
+        return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}T${p(date.getHours())}:${p(date.getMinutes())}`;
+    }
+
+    function setDefaultDates() {
+        const pickup = new Date();
+        pickup.setHours(10, 0, 0, 0);
+        const ret = new Date(pickup);
+        ret.setDate(ret.getDate() + 1);
+        $('pickupTime').value = formatDate(pickup);
+        $('returnTime').value = formatDate(ret);
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const carId = params.get('car');
+
+    if (carId && carData[carId]) {
+        /* ================= 下单模式 ================= */
+        setDefaultDates();
+        const car = carData[carId];
+        $('pageTitle').textContent = '订单支付';
+        $('pageSubtitle').textContent = '确认订单信息，安全快捷支付';
+        $('breadcrumbCarName').textContent = '订单支付 - ' + car.name;
+        $('carName').textContent = car.name;
+        $('carImage').src = CAR_IMG[TYPE_IMG[car.type] || 'economy'];
+        $('specType').innerHTML = Portal.icon('car', 15) + car.type;
+        $('specGear').innerHTML = Portal.icon('gauge', 15) + car.transmission;
+        $('specSeats').innerHTML = Portal.icon('users', 15) + car.seats;
+        $('specBrand').innerHTML = Portal.icon('tag', 15) + car.brand;
+        $('orderFormContainer').style.display = 'block';
+
+        let basePrice = car.price;
+        let insurancePrice = 0;
+        let days = 1;
+
+        document.querySelectorAll('#insuranceList .option').forEach(item => {
+            item.addEventListener('click', function () {
+                document.querySelectorAll('#insuranceList .option').forEach(i => i.classList.remove('selected'));
+                this.classList.add('selected');
+                insurancePrice = parseInt(this.dataset.price, 10) || 0;
+                calculateTotal();
+            });
+        });
+
+        document.querySelectorAll('#paymentMethods .option-tile').forEach(method => {
+            method.addEventListener('click', function () {
+                document.querySelectorAll('#paymentMethods .option-tile').forEach(m => m.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+
+        $('pickupTime').addEventListener('change', calculateDays);
+        $('returnTime').addEventListener('change', calculateDays);
+
+        function calculateDays() {
+            const pickup = new Date($('pickupTime').value);
+            const ret = new Date($('returnTime').value);
+            days = Math.ceil((ret - pickup) / (1000 * 60 * 60 * 24));
+            if (!(days > 0)) days = 1;
+            calculateTotal();
+        }
+
+        function calculateTotal() {
+            const rental = basePrice * days;
+            const insurance = insurancePrice * days;
+            $('daysCount').textContent = days;
+            $('rentalPrice').textContent = '¥' + rental;
+            $('insurancePrice').textContent = insurance > 0 ? '¥' + insurance : '免费';
+            $('totalPrice').textContent = '¥' + (rental + insurance + 20);
+        }
+
+        calculateTotal();
+
+        $('btnPay').addEventListener('click', async function () {
+            const name = $('userName').value.trim();
+            const phone = $('userPhone').value.trim();
+            const idCard = $('userIdCard').value.trim();
+            const license = $('userLicense').value.trim();
+
+            if (!name || !phone || !idCard || !license) {
+                Portal.toast('请填写完整的联系人信息', 'error');
+                return;
+            }
+
+            const user = Portal.currentUser();
+            if (!user) {
+                Portal.toast('请先登录', 'error');
+                setTimeout(() => { window.location.href = 'login.html'; }, 900);
+                return;
+            }
+
+            const carIdMap = { corolla: 1, crv: 2, passat: 3, bmw5: 4, gl8: 5 };
+            const orderData = {
+                userId: user.id,
+                carId: carIdMap[carId] || 1,
+                startTime: $('pickupTime').value.replace('T', ' ') + ':00',
+                endTime: $('returnTime').value.replace('T', ' ') + ':00',
+                totalAmount: basePrice * days + insurancePrice * days + 20,
+                status: 1,
+                contactPhone: phone,
+                remark: name
+            };
+
+            try {
+                const res = await fetch(API_BASE + '/order/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderData)
+                });
+                const data = await res.json();
+
+                if (data.code === 200) {
+                    $('orderNumber').textContent = (data.data && data.data.id) ? data.data.id : ('YC' + Date.now());
+                    $('successModal').classList.add('show');
+                } else {
+                    Portal.toast(data.message || '下单失败', 'error');
+                }
+            } catch (err) {
+                Portal.toast('网络错误：' + err.message, 'error');
+            }
+        });
+    } else {
+        /* ================= 订单列表模式 ================= */
+        $('orderHistory').style.display = 'block';
+        loadOrders();
+    }
+
+    /* ---------- 订单列表 ---------- */
+    const STATUS_MAP = { 1: '待取车', 2: '租赁中', 3: '已完成', 4: '已取消' };
+    const STATUS_PILL = { 1: 'pill-yellow', 2: 'pill-blue', 3: 'pill-ok', 4: '' };
+
+    async function loadOrders() {
+        const user = Portal.currentUser();
+        const list = $('orderList');
+
+        if (!user) {
+            list.innerHTML = `
+                <div class="empty">
+                    ${Portal.icon('lock', 40)}
+                    <p>请先登录后查看订单</p>
+                    <p class="hint">登录后即可管理您的租车行程</p>
+                    <a class="btn btn-yellow mt-16" href="login.html">立即登录</a>
+                </div>`;
+            return;
+        }
+
+        try {
+            const res = await fetch(API_BASE + '/order/user/' + user.id);
+            const data = await res.json();
+
+            if (data.code !== 200) {
+                list.innerHTML = `<div class="empty"><p>${Portal.escapeHtml(data.message || '加载失败')}</p></div>`;
+                return;
+            }
+
+            orders = data.data || [];
+            $('orderCount').textContent = orders.length;
+
+            if (orders.length === 0) {
+                list.innerHTML = `
+                    <div class="empty">
+                        ${Portal.icon('file', 40)}
+                        <p>暂无订单</p>
+                        <p class="hint">去挑选一辆合适的车吧</p>
+                        <a class="btn btn-yellow mt-16" href="cars.html">浏览车型</a>
+                    </div>`;
+                return;
+            }
+
+            list.innerHTML = orders.map((order, index) => {
+                const carName = ((order.carBrand || '') + ' ' + (order.carModel || '')).trim() || '租赁车辆';
+                const status = order.status || 1;
+                return `
+                    <div class="order-item">
+                        <div class="thumb"><img src="image/car-economy.svg" alt="车辆"></div>
+                        <div class="order-main">
+                            <div class="order-car-name">${Portal.escapeHtml(carName)}</div>
+                            <div class="order-meta">
+                                <span>${Portal.icon('file', 14)}订单号 ${order.id}</span>
+                                <span>${Portal.icon('calendar', 14)}${order.startTime || '-'} 至 ${order.endTime || '-'}</span>
+                            </div>
+                        </div>
+                        <div class="order-right">
+                            <div class="order-price">¥${order.totalAmount}</div>
+                            <div class="mt-8"><span class="pill ${STATUS_PILL[status] || ''}">${STATUS_MAP[status] || '未知'}</span></div>
+                            <div class="order-date">${order.createTime ? String(order.createTime).substring(0, 10) : ''}</div>
+                            <div class="order-actions">
+                                <button class="btn btn-sm" type="button" onclick="viewOrderDetail(${index})">查看详情</button>
+                                <button class="btn btn-sm btn-yellow" type="button" onclick="openReviewModal(${index})">评价</button>
+                                <button class="btn btn-sm btn-danger" type="button" onclick="openRefundModal(${index}, ${order.totalAmount})">申请退订</button>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+        } catch (err) {
+            console.error('加载订单失败：', err);
+            list.innerHTML = `<div class="empty"><p>订单加载失败，请稍后重试</p></div>`;
+        }
+    }
+
+    /* ---------- 退订 ---------- */
+    let refundIndex = null;
+
+    function openRefundModal(index, amount) {
+        refundIndex = index;
+        $('refundAmount').textContent = '¥' + amount;
+        $('refundModal').classList.add('show');
+    }
+
+    $('cancelRefund').addEventListener('click', () => $('refundModal').classList.remove('show'));
+
+    $('confirmRefund').addEventListener('click', async function () {
+        if (refundIndex === null) return;
+        const order = orders[refundIndex];
+        try {
+            const res = await fetch(API_BASE + '/order/' + order.id, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.code === 200) {
+                $('refundModal').classList.remove('show');
+                refundIndex = null;
+                Portal.toast('退订成功，退款将原路退回');
+                loadOrders();
+            } else {
+                Portal.toast(data.message || '退订失败', 'error');
+            }
+        } catch (err) {
+            Portal.toast('网络错误：' + err.message, 'error');
+        }
+    });
+
+    /* ---------- 订单详情 ---------- */
+    function viewOrderDetail(index) {
+        const order = orders[index];
+        if (!order) return;
+
+        $('detailCarName').textContent = ((order.carBrand || '') + ' ' + (order.carModel || '')).trim() || '租赁车辆';
+        $('detailCarType').textContent = '-';
+        $('detailPickupTime').textContent = order.startTime || '-';
+        $('detailReturnTime').textContent = order.endTime || '-';
+        $('detailOrderId').textContent = order.id;
+        $('detailDate').textContent = order.createTime ? String(order.createTime).substring(0, 10) : '-';
+        $('detailTotal').textContent = '¥' + order.totalAmount;
+        $('detailName').textContent = order.remark || '-';
+        $('detailPhone').textContent = order.contactPhone || '-';
+        $('detailIdCard').textContent = '-';
+        $('detailLicense').textContent = '-';
+
+        $('orderDetailModal').classList.add('show');
+    }
+
+    $('closeOrderDetail').addEventListener('click', () => $('orderDetailModal').classList.remove('show'));
+
+    /* ---------- 评价 ---------- */
+    let reviewIndex = null;
+    let reviewRating = 0;
+
+    function openReviewModal(index) {
+        reviewIndex = index;
+        reviewRating = 0;
+        $('reviewText').value = '';
+        document.querySelectorAll('.star-btn').forEach(btn => btn.classList.remove('active'));
+        $('reviewModal').classList.add('show');
+    }
+
+    document.querySelectorAll('.star-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            reviewRating = parseInt(this.dataset.star, 10);
+            document.querySelectorAll('.star-btn').forEach(b => {
+                b.classList.toggle('active', parseInt(b.dataset.star, 10) <= reviewRating);
+            });
+        });
+    });
+
+    $('closeReview').addEventListener('click', () => $('reviewModal').classList.remove('show'));
+    $('cancelReview').addEventListener('click', () => $('reviewModal').classList.remove('show'));
+
+    $('submitReview').addEventListener('click', async function () {
+        if (reviewRating === 0) {
+            Portal.toast('请选择评分', 'error');
+            return;
+        }
+        const text = $('reviewText').value.trim();
+        if (!text) {
+            Portal.toast('请填写评价内容', 'error');
+            return;
+        }
+
+        const order = orders[reviewIndex];
+        if (!order) return;
+
+        const currentUser = Portal.currentUser();
+        try {
+            const res = await fetch(API_BASE + '/review', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    userId: currentUser ? currentUser.id : null,
+                    orderId: order.id,
+                    carName: ((order.carBrand || '') + ' ' + (order.carModel || '')).trim(),
+                    rating: reviewRating,
+                    content: text,
+                    userName: currentUser ? currentUser.username : '匿名用户'
+                })
+            });
+            const data = await res.json();
+            if (data.code === 200) {
+                $('reviewModal').classList.remove('show');
+                reviewIndex = null;
+                Portal.toast('评价成功，感谢您的反馈');
+            } else {
+                Portal.toast(data.message || '评价失败', 'error');
+            }
+        } catch (err) {
+            Portal.toast('网络错误：' + err.message, 'error');
+        }
+    });
+
+    /* ---------- 点击遮罩关闭 ---------- */
+    ['successModal', 'refundModal', 'orderDetailModal', 'reviewModal'].forEach(id => {
+        $(id).addEventListener('click', function (e) {
+            if (e.target === this) this.classList.remove('show');
+        });
+    });
+</script>
+</body>
+</html>

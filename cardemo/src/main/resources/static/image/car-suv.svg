@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140" width="240" height="140" role="img" aria-label="SUV">
+  <ellipse cx="120" cy="127" rx="90" ry="6" fill="#E6EEF7"/>
+  <path d="M18 92c0-10 5-16 13-18l30-5h112l32 5c8 2 13 8 13 18v10c0 5-4 8-9 8H27c-5 0-9-3-9-8z" fill="#F9C23E"/>
+  <path d="M70 69 88 40c3-4 8-6 14-6h44c8 0 13 3 17 8l20 27z" fill="#34495E"/>
+  <rect x="116" y="34" width="10" height="35" fill="#F9C23E"/>
+  <rect x="100" y="29" width="52" height="4" rx="2" fill="#E8AE2C"/>
+  <rect x="18" y="78" width="15" height="8" rx="3" fill="#FFF6DA"/>
+  <rect x="207" y="78" width="15" height="8" rx="3" fill="#E5532D"/>
+  <rect x="94" y="86" width="52" height="4" rx="2" fill="#E8AE2C"/>
+  <circle cx="62" cy="104" r="21" fill="#2E3A46"/>
+  <circle cx="62" cy="104" r="9" fill="#C8D2DD"/>
+  <circle cx="178" cy="104" r="21" fill="#2E3A46"/>
+  <circle cx="178" cy="104" r="9" fill="#C8D2DD"/>
+</svg>

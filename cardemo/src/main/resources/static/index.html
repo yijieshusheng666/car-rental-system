@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>易租车 - 轻松租车 自在出行</title>
+    <link rel="stylesheet" href="css/portal.css">
+    <style>
+        .hero-art img { width: 100%; max-width: 560px; height: auto; }
+
+        .cars-section { padding-top: 96px; }
+
+        .car-card .car-thumb img { transition: transform .3s; }
+        .car-card:hover .car-thumb img { transform: scale(1.04); }
+
+        .review-empty { grid-column: 1 / -1; }
+    </style>
+</head>
+<body data-nav="index">
+<script src="js/portal.js"></script>
+
+<!-- ============ Hero 主视觉 ============ -->
+<section class="hero">
+    <div class="hero-texture"></div>
+    <div class="hero-inner">
+        <div class="hero-copy">
+            <h1><span class="t-yellow">多日用车</span><span class="t-blue">选套餐</span></h1>
+            <p class="hero-sub t-blue">租得越久越划算</p>
+            <p class="hero-note">覆盖全国 200+ 城市、1000+ 门店，经济型到豪华型全系可选，价格透明，全程保障。</p>
+        </div>
+        <div class="hero-art">
+            <img src="image/hero-scene.svg" alt="租车场景插画">
+        </div>
+    </div>
+</section>
+
+<!-- ============ 核心操作卡片 ============ -->
+<div class="search-wrap">
+    <form class="search-card" id="quickSearch">
+        <div class="search-form">
+            <div class="field">
+                <label for="city">城市</label>
+                <select class="select" id="city"></select>
+            </div>
+            <div class="field">
+                <label for="pickupStore">取车门店</label>
+                <select class="select" id="pickupStore"></select>
+            </div>
+            <div class="field">
+                <label for="indexPickupTime">取车时间</label>
+                <input type="datetime-local" class="input" id="indexPickupTime">
+            </div>
+            <div class="field">
+                <label for="indexReturnTime">还车时间</label>
+                <input type="datetime-local" class="input" id="indexReturnTime">
+            </div>
+            <button type="submit" class="btn btn-yellow btn-lg">立即选车</button>
+        </div>
+    </form>
+</div>
+
+<!-- ============ 热门车型推荐 ============ -->
+<section class="section cars-section">
+    <div class="container">
+        <div class="section-head">
+            <h2>热门车型推荐</h2>
+            <p>精选用户最常选择的高口碑车型</p>
+        </div>
+
+        <div class="chips mb-24" id="typeChips">
+            <button class="chip active" data-type="all">全部</button>
+            <button class="chip" data-type="economy">经济型</button>
+            <button class="chip" data-type="suv">SUV</button>
+            <button class="chip" data-type="business">商务型</button>
+            <button class="chip" data-type="luxury">豪华型</button>
+            <button class="chip" data-type="mpv">MPV</button>
+        </div>
+
+        <div class="grid grid-4" id="carsGrid"></div>
+
+        <div class="section-head" style="margin-top:40px;margin-bottom:0;">
+            <a class="head-link" href="cars.html">查看全部车型 <span id="arrowIcon"></span></a>
+        </div>
+    </div>
+</section>
+
+<!-- ============ 服务优势 ============ -->
+<section class="section section-white">
+    <div class="container">
+        <div class="section-head">
+            <h2>为什么选择易租车</h2>
+            <p>专业服务团队，让您的每次出行都安心、放心</p>
+        </div>
+
+        <div class="grid grid-4">
+            <div class="feature">
+                <div class="feature-ico" data-ico="car"></div>
+                <h3>千款车型</h3>
+                <p>覆盖经济型到豪华型，从日常代步到商务接待应有尽有</p>
+            </div>
+            <div class="feature">
+                <div class="feature-ico yellow" data-ico="pin"></div>
+                <h3>网点密集</h3>
+                <p>机场、高铁站、商圈等核心地段均设有服务网点</p>
+            </div>
+            <div class="feature">
+                <div class="feature-ico" data-ico="shield"></div>
+                <h3>全程保障</h3>
+                <p>每辆车均经过严格检测，配备全险与 24 小时道路救援</p>
+            </div>
+            <div class="feature">
+                <div class="feature-ico yellow" data-ico="wallet"></div>
+                <h3>价格透明</h3>
+                <p>明码标价无隐藏费用，多种套餐可选，企业月结更优惠</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ 租车流程 ============ -->
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <h2>四步轻松租车</h2>
+            <p>线上预约，到店即取，全程不超过 10 分钟</p>
+        </div>
+
+        <div class="flow">
+            <div class="flow-step">
+                <div class="num">01</div>
+                <h4>选择车型</h4>
+                <p>按城市、门店与用车时间筛选，挑选合适的车型</p>
+            </div>
+            <div class="flow-step">
+                <div class="num">02</div>
+                <h4>填写订单</h4>
+                <p>填写联系人与取还车信息，确认费用明细</p>
+            </div>
+            <div class="flow-step">
+                <div class="num">03</div>
+                <h4>在线支付</h4>
+                <p>支持微信、支付宝与银行卡，支付成功即锁定车辆</p>
+            </div>
+            <div class="flow-step">
+                <div class="num">04</div>
+                <h4>到店取车</h4>
+                <p>携带证件到门店办理手续，检查车辆后即可出发</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ 用户评价 ============ -->
+<section class="section section-white">
+    <div class="container">
+        <div class="section-head">
+            <h2>用户真实评价</h2>
+            <p>看看用户们怎么说的吧</p>
+        </div>
+        <div class="grid grid-3" id="reviewsGrid"></div>
+    </div>
+</section>
+
+<script>
+    const API_BASE = 'http://localhost:8080/api';
+    const $ = (id) => document.getElementById(id);
+
+    /* ---------- 线性图标填充 ---------- */
+    document.getElementById('arrowIcon').innerHTML = Portal.icon('arrowRight', 16);
+    document.querySelectorAll('[data-ico]').forEach(el => {
+        el.innerHTML = Portal.icon(el.dataset.ico, 24);
+    });
+
+    /* ---------- 城市 / 门店联动 ---------- */
+    const CITY_STORES = {
+        '武汉': ['三阳路地铁站自助点', '光谷金融港门店', '天河机场 T3 门店'],
+        '北京': ['市中心总店', '首都机场 T3 门店', '北京南站门店'],
+        '上海': ['浦东总店', '虹桥火车站门店', '虹桥机场门店'],
+        '广州': ['天河总店', '白云机场门店', '广州南站门店'],
+        '深圳': ['南山总店', '宝安机场门店', '深圳北站门店'],
+        '成都': ['春熙路总店', '双流机场门店', '成都东站门店'],
+        '杭州': ['西湖总店', '萧山机场门店', '杭州东站门店']
+    };
+
+    function renderStores(city) {
+        const list = CITY_STORES[city] || [];
+        $('pickupStore').innerHTML = list.map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+
+    $('city').innerHTML = Object.keys(CITY_STORES).map(c => `<option value="${c}">${c}</option>`).join('');
+    renderStores($('city').value);
+    $('city').addEventListener('change', function () { renderStores(this.value); });
+
+    /* ---------- 默认取还车时间 ---------- */
+    function formatDate(date) {
+        const p = (n) => String(n).padStart(2, '0');
+        return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}T${p(date.getHours())}:${p(date.getMinutes())}`;
+    }
+
+    (function setDefaultDates() {
+        const pickup = new Date();
+        pickup.setHours(10, 0, 0, 0);
+        const ret = new Date(pickup);
+        ret.setDate(ret.getDate() + 1);
+        $('indexPickupTime').value = formatDate(pickup);
+        $('indexReturnTime').value = formatDate(ret);
+    })();
+
+    /* ---------- 提交搜索 ---------- */
+    $('quickSearch').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const params = new URLSearchParams({
+            city: $('city').value,
+            store: $('pickupStore').value,
+            pickup: $('indexPickupTime').value,
+            return: $('indexReturnTime').value
+        });
+        window.location.href = 'cars.html?' + params.toString();
+    });
+
+    /* ---------- 热门车型 ---------- */
+    const CAR_IMG = {
+        economy: 'image/car-economy.svg',
+        suv: 'image/car-suv.svg',
+        business: 'image/car-business.svg',
+        luxury: 'image/car-luxury.svg',
+        mpv: 'image/car-mpv.svg'
+    };
+
+    const HOT_CARS = [
+        { key: 'corolla', name: '丰田卡罗拉', type: 'economy', typeName: '经济型', price: 128, seats: 5, gear: '自动挡', rating: 4.8, tag: '热销' },
+        { key: 'crv', name: '本田 CR-V', type: 'suv', typeName: 'SUV', price: 268, seats: 5, gear: '自动挡', rating: 4.9, tag: '热门' },
+        { key: 'passat', name: '大众帕萨特', type: 'business', typeName: '商务型', price: 238, seats: 5, gear: '自动挡', rating: 4.7, tag: '商务' },
+        { key: 'bmw5', name: '宝马 5 系', type: 'luxury', typeName: '豪华型', price: 688, seats: 5, gear: '自动挡', rating: 4.9, tag: '豪华' },
+        { key: 'gl8', name: '别克 GL8', type: 'mpv', typeName: 'MPV', price: 388, seats: 7, gear: '自动挡', rating: 4.8, tag: '家庭出游' },
+        { key: 'camry', name: '丰田凯美瑞', type: 'economy', typeName: '经济型', price: 168, seats: 5, gear: '自动挡', rating: 4.6, tag: '省油' },
+        { key: 'tiguan', name: '大众途观 L', type: 'suv', typeName: 'SUV', price: 298, seats: 5, gear: '自动挡', rating: 4.6, tag: '空间大' },
+        { key: 'audiA6', name: '奥迪 A6L', type: 'business', typeName: '商务型', price: 458, seats: 5, gear: '自动挡', rating: 4.7, tag: '商务座驾' }
+    ];
+
+    function carCard(car) {
+        return `
+            <article class="car-card">
+                <a class="car-thumb" href="detail.html?car=${car.key}">
+                    <span class="pill pill-yellow thumb-tag">${car.tag}</span>
+                    <img src="${CAR_IMG[car.type]}" alt="${car.name}">
+                </a>
+                <div class="car-body">
+                    <a class="car-name" href="detail.html?car=${car.key}">${car.name}</a>
+                    <div class="car-meta">
+                        <span>${Portal.icon('star', 14)} ${car.rating}</span>
+                        <span>${Portal.icon('users', 14)} ${car.seats} 座</span>
+                        <span>${Portal.icon('gauge', 14)} ${car.gear}</span>
+                    </div>
+                    <div class="car-foot">
+                        <div class="price">¥${car.price}<small>/天</small></div>
+                        <a class="btn btn-yellow btn-sm" href="booking.html?car=${car.key}">立即预订</a>
+                    </div>
+                </div>
+            </article>`;
+    }
+
+    function renderCars(type) {
+        const list = type === 'all' ? HOT_CARS : HOT_CARS.filter(c => c.type === type);
+        $('carsGrid').innerHTML = list.map(carCard).join('');
+    }
+
+    renderCars('all');
+
+    document.querySelectorAll('#typeChips .chip').forEach(chip => {
+        chip.addEventListener('click', function () {
+            document.querySelectorAll('#typeChips .chip').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            renderCars(this.dataset.type);
+        });
+    });
+
+    /* ---------- 用户评价 ---------- */
+    function starRow(n) {
+        return '★'.repeat(n) + '☆'.repeat(5 - n);
+    }
+
+    async function loadReviews() {
+        const grid = $('reviewsGrid');
+        try {
+            const res = await fetch(API_BASE + '/review');
+            const data = await res.json();
+            if (data.code === 200 && data.data && data.data.length) {
+                grid.innerHTML = data.data.slice(0, 6).map(r => {
+                    const name = r.userName || '匿名用户';
+                    const date = r.createTime ? new Date(r.createTime).toLocaleDateString('zh-CN') : '';
+                    return `
+                        <div class="review-card">
+                            <div class="review-head">
+                                <div class="avatar">${Portal.escapeHtml(name.charAt(0))}</div>
+                                <div>
+                                    <div class="review-name">${Portal.escapeHtml(name)}</div>
+                                    <div class="stars">${starRow(r.rating || 5)}</div>
+                                </div>
+                            </div>
+                            <p class="review-text">${Portal.escapeHtml(r.content || '')}</p>
+                            <div class="review-date">${date}</div>
+                        </div>`;
+                }).join('');
+                return;
+            }
+        } catch (err) {
+            console.log('加载评价失败', err);
+        }
+        grid.innerHTML = `
+            <div class="empty review-empty">
+                ${Portal.icon('message', 40)}
+                <p>暂无评价</p>
+                <p class="hint">完成订单后即可发表您的用车体验</p>
+            </div>`;
+    }
+
+    loadReviews();
+</script>
+</body>
+</html>
