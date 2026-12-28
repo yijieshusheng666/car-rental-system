@@ -1,39 +1,24 @@
 package org.hnit.cardemo.controller;
 
+import org.hnit.cardemo.common.Result;
 import org.hnit.cardemo.service.AIService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.HashMap;
 import java.util.Map;
+import static org.hnit.cardemo.common.ApiException.*;
 
 @RestController
 @RequestMapping("/api/ai")
-@CrossOrigin(origins = "*", maxAge = 3600)
 public class AIController {
+    private final AIService ai;
 
-    @Autowired
-    private AIService aiService;
+    public AIController(AIService ai) {
+        this.ai = ai;
+    }
 
     @PostMapping("/chat")
-    public Map<String, Object> chat(@RequestBody Map<String, String> request) {
-        Map<String, Object> result = new HashMap<>();
-        try {
-            String userMessage = request.get("message");
-            if (userMessage == null || userMessage.trim().isEmpty()) {
-                result.put("code", 400);
-                result.put("message", "消息不能为空");
-                return result;
-            }
-
-            String aiResponse = aiService.chatWithAI(userMessage.trim());
-            result.put("code", 200);
-            result.put("message", "成功");
-            result.put("data", aiResponse);
-        } catch (Exception e) {
-            result.put("code", 500);
-            result.put("message", "AI服务异常: " + e.getMessage());
-        }
-        return result;
+    public Result<AIService.Answer> chat(@RequestBody Map<String,String> body) {
+        String question = body.get("message");
+        require(validText(question,500), "请输入 500 字以内的租车问题");
+        return Result.success(ai.answer(question.trim()));
     }
 }

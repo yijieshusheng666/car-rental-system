@@ -1,41 +1,70 @@
--- 删除旧的car表
-DROP TABLE IF EXISTS rental_order;
-DROP TABLE IF EXISTS car;
-
--- 创建car表（车型表）
-CREATE TABLE car (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '车辆ID',
-    brand VARCHAR(50) NOT NULL COMMENT '品牌',
-    model VARCHAR(50) NOT NULL COMMENT '型号',
-    plate_number VARCHAR(20) COMMENT '车牌号',
-    color VARCHAR(20) COMMENT '颜色',
-    daily_price DECIMAL(10,2) NOT NULL COMMENT '日租金',
-    status INT DEFAULT 0 COMMENT '状态：0-空闲，1-已租出',
-    image_url VARCHAR(200) COMMENT '图片URL',
-    description VARCHAR(500) COMMENT '描述',
-    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='车辆表';
-
--- 创建rental_order表（租赁订单表）
-CREATE TABLE rental_order (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '订单ID',
-    user_id BIGINT NOT NULL COMMENT '用户ID',
-    car_id BIGINT NOT NULL COMMENT '车辆ID',
-    start_time DATETIME NOT NULL COMMENT '开始时间',
-    end_time DATETIME NOT NULL COMMENT '结束时间',
-    total_amount DECIMAL(10,2) COMMENT '总金额',
-    status INT DEFAULT 1 COMMENT '状态：1-待取车，2-已取车，3-已完成，4-已取消',
-    contact_phone VARCHAR(20) COMMENT '联系电话',
-    remark VARCHAR(500) COMMENT '备注',
-    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='租赁订单表';
-
--- 插入测试车辆数据
-INSERT INTO car (brand, model, plate_number, color, daily_price, status, image_url, description) VALUES
-('丰田', '卡罗拉', '京A12345', '白色', 200.00, 0, '/images/car1.jpg', '经济型轿车，省油耐用'),
-('本田', '雅阁', '京A12346', '黑色', 300.00, 0, '/images/car2.jpg', '商务型轿车，舒适宽敞'),
-('宝马', '3系', '京A12347', '白色', 500.00, 1, '/images/car3.jpg', '豪华型轿车，驾驶体验佳'),
-('奔驰', 'C级', '京A12348', '黑色', 600.00, 1, '/images/car4.jpg', '豪华型轿车，商务首选'),
-('大众', '朗逸', '京A12349', '银色', 180.00, 1, '/images/car5.jpg', '经济型轿车，性价比高');
+-- MySQL 8 / H2 (MySQL mode). Keep the legacy car, user, review and rental_order tables intact.
+CREATE TABLE IF NOT EXISTS rental_users (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(32) NOT NULL UNIQUE,
+    phone VARCHAR(16) UNIQUE,
+    password VARCHAR(100) NOT NULL,
+    admin BOOLEAN NOT NULL DEFAULT FALSE,
+    status INT NOT NULL DEFAULT 1,
+    auth_version INT NOT NULL DEFAULT 0,
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS rental_stores (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    city VARCHAR(30) NOT NULL,
+    name VARCHAR(80) NOT NULL UNIQUE,
+    address VARCHAR(150) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    hours VARCHAR(20) NOT NULL
+);
+CREATE TABLE IF NOT EXISTS rental_cars (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    car_key VARCHAR(36) NOT NULL UNIQUE,
+    brand VARCHAR(30) NOT NULL,
+    model VARCHAR(50) NOT NULL,
+    plate_number VARCHAR(20) NOT NULL UNIQUE,
+    category VARCHAR(16) NOT NULL,
+    color VARCHAR(20) NOT NULL,
+    seats INT NOT NULL,
+    engine VARCHAR(30) NOT NULL,
+    transmission VARCHAR(16) NOT NULL,
+    daily_price DECIMAL(10,2) NOT NULL,
+    status INT NOT NULL DEFAULT 0,
+    image_url VARCHAR(200) NOT NULL,
+    description VARCHAR(200) NOT NULL,
+    CHECK (daily_price > 0),
+    CHECK (status IN (0,1,2))
+);
+CREATE TABLE IF NOT EXISTS rental_orders (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    car_id BIGINT NOT NULL,
+    store_id BIGINT NOT NULL,
+    start_time DATETIME NOT NULL,
+    end_time DATETIME NOT NULL,
+    daily_price DECIMAL(10,2) NOT NULL,
+    plan INT NOT NULL,
+    total_amount DECIMAL(12,2) NOT NULL,
+    status INT NOT NULL DEFAULT 1,
+    contact_name VARCHAR(30) NOT NULL,
+    contact_phone VARCHAR(16) NOT NULL,
+    payment VARCHAR(20) NOT NULL,
+    remark VARCHAR(250),
+    create_time DATETIME NOT NULL,
+    FOREIGN KEY(user_id) REFERENCES rental_users(id),
+    FOREIGN KEY(car_id) REFERENCES rental_cars(id),
+    FOREIGN KEY(store_id) REFERENCES rental_stores(id),
+    INDEX idx_availability(car_id,status,start_time,end_time),
+    INDEX idx_user_orders(user_id,create_time),
+    CHECK (end_time > start_time),
+    CHECK (status IN (1,2,3,4))
+);
+CREATE TABLE IF NOT EXISTS rental_reviews (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    order_id BIGINT NOT NULL UNIQUE,
+    rating INT NOT NULL,
+    content VARCHAR(500) NOT NULL,
+    create_time DATETIME NOT NULL,
+    FOREIGN KEY(order_id) REFERENCES rental_orders(id),
+    CHECK (rating BETWEEN 1 AND 5)
+);

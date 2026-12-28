@@ -1,42 +1,54 @@
 package org.hnit.cardemo.mapper;
 
+import org.apache.ibatis.annotations.*;
+import org.hnit.cardemo.entity.*;
 import java.util.List;
-
-import org.apache.ibatis.annotations.Delete;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Options;
-import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Update;
-import org.hnit.cardemo.entity.Order;
+import java.time.LocalDateTime;
 
 @Mapper
 public interface OrderMapper {
+    String DETAILS = """
+        SELECT o.*, CONCAT(c.brand,' ',c.model) car_name, c.image_url, s.name store_name,
+            CASE WHEN r.id IS NULL THEN FALSE ELSE TRUE END reviewed
+        FROM rental_orders o JOIN rental_cars c ON o.car_id=c.id
+          JOIN rental_stores s ON s.id=o.store_id
+          LEFT JOIN rental_reviews r ON r.order_id=o.id
+        """;
+    String RECENT = " ORDER BY o.create_time DESC,o.id DESC";
 
-    @Insert("INSERT INTO rental_order(user_id, car_id, start_time, end_time, total_amount, status, contact_phone, remark, create_time) " +
-            "VALUES(#{userId}, #{carId}, #{startTime}, #{endTime}, #{totalAmount}, #{status}, #{contactPhone}, #{remark}, #{createTime})")
-    @Options(useGeneratedKeys = true, keyProperty = "id")
+    @Insert("""
+        INSERT INTO rental_orders(user_id,car_id,store_id,start_time,end_time,daily_price,plan,total_amount,
+          status,contact_name,contact_phone,payment,remark,create_time)
+        VALUES(#{userId},#{carId},#{storeId},#{startTime},#{endTime},#{dailyPrice},#{plan},#{totalAmount},
+          #{status},#{contactName},#{contactPhone},#{payment},#{remark},#{createTime})
+        """)
+    @Options(useGeneratedKeys=true,keyProperty="id")
     int insert(Order order);
 
-    @Select("SELECT o.*, c.brand as carBrand, c.model as carModel, CONCAT(c.brand, c.model) as carName " +
-            "FROM rental_order o LEFT JOIN car c ON o.car_id = c.id " +
-            "ORDER BY o.create_time DESC")
+    @Select(DETAILS + RECENT)
     List<Order> selectAll();
 
-    @Select("SELECT o.*, c.brand as carBrand, c.model as carModel, CONCAT(c.brand, c.model) as carName " +
-            "FROM rental_order o LEFT JOIN car c ON o.car_id = c.id " +
-            "WHERE o.user_id=#{userId} ORDER BY o.create_time DESC")
-    List<Order> selectByUserId(Long userId);
+    @Select(DETAILS + " WHERE o.user_id=#{userId}" + RECENT)
+    List<Order> selectByUserId(long userId);
 
-    @Select("SELECT o.*, c.brand as carBrand, c.model as carModel, CONCAT(c.brand, c.model) as carName " +
-            "FROM rental_order o LEFT JOIN car c ON o.car_id = c.id " +
-            "WHERE o.id=#{id}")
-    Order selectById(Long id);
+    @Select(DETAILS + " WHERE o.id=#{id}")
+    Order selectById(long id);
 
-    @Update("UPDATE rental_order SET status=#{status} WHERE id=#{id}")
-    int updateStatus(@Param("id") Long id, @Param("status") Integer status);
+    @Select("SELECT * FROM rental_orders WHERE id=#{id} FOR UPDATE")
+    Order lock(long id);
 
-    @Delete("DELETE FROM rental_order WHERE id=#{id}")
-    int deleteById(Long id);
+    @Select("""
+        SELECT COUNT(*) FROM rental_orders WHERE car_id=#{carId} AND status IN (1,2)
+            AND start_time < #{end} AND end_time > #{start}
+        """)
+    long conflicts(long carId, LocalDateTime start, LocalDateTime end);
+
+    @Select("SELECT COUNT(*) FROM rental_orders WHERE car_id=#{id} AND status IN (1,2)")
+    long active(long id);
+
+    @Select("SELECT COUNT(*) FROM rental_orders WHERE car_id=#{id}")
+    long history(long id);
+
+    @Update("UPDATE rental_orders SET status=#{status} WHERE id=#{id}")
+    int updateStatus(long id, int status);
 }

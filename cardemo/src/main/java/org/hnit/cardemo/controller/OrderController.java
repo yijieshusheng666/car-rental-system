@@ -1,64 +1,49 @@
 package org.hnit.cardemo.controller;
 
+import org.hnit.cardemo.common.*;
+import org.hnit.cardemo.entity.*;
+import org.hnit.cardemo.mapper.*;
+import org.hnit.cardemo.service.*;
+import org.springframework.web.bind.annotation.*;
 import java.util.List;
-
-import org.hnit.cardemo.common.Result;
-import org.hnit.cardemo.entity.Order;
-import org.hnit.cardemo.service.OrderService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import static org.hnit.cardemo.common.ApiException.*;
 
 @RestController
 @RequestMapping("/api/order")
-@CrossOrigin(origins = "*", allowCredentials = "false")
 public class OrderController {
+    private final OrderMapper orders;
+    private final OrderService service;
+    private final Access access;
 
-    @Autowired
-    private OrderService orderService;
+    public OrderController(OrderMapper orders, OrderService service, Access access) {
+        this.orders = orders;
+        this.service = service;
+        this.access = access;
+    }
 
     @PostMapping("/create")
-    public Result<Order> createOrder(@RequestBody Order order) {
-        Order created = orderService.createOrder(order);
-        return Result.success("订单创建成功", created);
+    public Result<Order> create(@RequestBody Order order) {
+        return Result.success(service.create(order,access.user().id));
     }
 
-    @GetMapping
-    public Result<List<Order>> getAllOrders() {
-        return Result.success(orderService.getAllOrders());
-    }
-
-    @GetMapping("/user/{userId}")
-    public Result<List<Order>> getByUserId(@PathVariable Long userId) {
-        try {
-            return Result.success(orderService.getOrdersByUserId(userId));
-        } catch (Exception e) {
-            e.printStackTrace();
-            return Result.error("查询失败: " + e.getMessage());
-        }
+    @GetMapping({"", "/user/{userId}"})
+    public Result<List<Order>> mine(@PathVariable(required=false) Long userId) {
+        User user = access.user();
+        if (userId != null) access.owner(userId);
+        return Result.success(orders.selectByUserId(user.id));
     }
 
     @GetMapping("/{id}")
-    public Result<Order> getById(@PathVariable Long id) {
-        return Result.success(orderService.getOrderById(id));
+    public Result<Order> detail(@PathVariable long id) {
+        User user = access.user();
+        Order order = orders.selectById(id);
+        if (order == null || !user.id.equals(order.userId)) throw new ApiException(404,"订单不存在");
+        return Result.success(order);
     }
 
     @PutMapping("/cancel/{id}")
-    public Result<?> cancelOrder(@PathVariable Long id) {
-        orderService.cancelOrder(id);
-        return Result.success("订单已取消");
-    }
-
-    @DeleteMapping("/{id}")
-    public Result<?> deleteOrder(@PathVariable Long id) {
-        orderService.deleteOrder(id);
-        return Result.success("删除成功");
+    public Result<Void> cancel(@PathVariable long id) {
+        service.transition(id,4,access.user());
+        return Result.success();
     }
 }

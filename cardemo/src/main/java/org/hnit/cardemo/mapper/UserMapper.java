@@ -1,28 +1,30 @@
 package org.hnit.cardemo.mapper;
 
+import org.apache.ibatis.annotations.*;
+import org.hnit.cardemo.entity.*;
 import java.util.List;
-
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Update;
-import org.hnit.cardemo.entity.User;
 
 @Mapper
 public interface UserMapper {
+    @Select("SELECT * FROM rental_users WHERE id=#{id}")
+    User selectById(long id);
 
-    @Select("SELECT * FROM user WHERE id=#{id}")
-    User selectById(Long id);
-
-    @Select("SELECT * FROM user WHERE username=#{account} OR phone=#{account}")
+    @Select("SELECT * FROM rental_users WHERE username=#{account} OR phone=#{account}")
     User selectByAccount(String account);
 
-    @Select("SELECT * FROM user ORDER BY id")
+    @Select("SELECT id,username,phone,status,admin FROM rental_users ORDER BY id")
     List<User> selectAll();
 
-    @Update("UPDATE user SET password=#{password} WHERE id=#{id}")
-    int updatePassword(@Param("id") Long id, @Param("password") String password);
+    @Select("SELECT COUNT(*) FROM rental_users WHERE admin=FALSE")
+    long countCustomers();
 
-    @Update("UPDATE user SET status=#{status} WHERE id=#{id}")
-    int updateStatus(@Param("id") Long id, @Param("status") Integer status);
+    @Insert("INSERT INTO rental_users(username,phone,password,admin) VALUES(#{username},#{phone},#{password},#{admin})")
+    @Options(useGeneratedKeys=true,keyProperty="id")
+    int insert(User user);
+
+    @Update("UPDATE rental_users SET password=#{hash},auth_version=auth_version+1 WHERE id=#{id} AND auth_version=#{version}")
+    int updatePassword(long id, String hash, int version);
+
+    @Update("UPDATE rental_users SET status=#{status},auth_version=auth_version+1 WHERE id=#{id} AND admin=FALSE")
+    int updateStatus(long id, int status);
 }

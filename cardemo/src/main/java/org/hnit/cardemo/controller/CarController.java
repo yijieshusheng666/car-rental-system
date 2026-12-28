@@ -1,32 +1,43 @@
 package org.hnit.cardemo.controller;
 
-import java.util.HashMap;
+import org.hnit.cardemo.common.*;
+import org.hnit.cardemo.entity.*;
+import org.hnit.cardemo.mapper.*;
+import org.hnit.cardemo.service.*;
+import org.springframework.web.bind.annotation.*;
 import java.util.List;
-import java.util.Map;
+import static org.hnit.cardemo.common.ApiException.*;
 
-import org.hnit.cardemo.common.Result;
-import org.hnit.cardemo.entity.Car;
-import org.hnit.cardemo.service.CarService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import java.time.LocalDateTime;
 
 @RestController
-@RequestMapping("/api/car")
+@RequestMapping("/api")
 public class CarController {
+    private final CarService service;
+    private final CarMapper cars;
 
-    @Autowired
-    private CarService carService;
-
-    @GetMapping
-    public Result<List<Car>> getAll() {
-        return Result.success(carService.getAll());
+    public CarController(CarService service, CarMapper cars) {
+        this.service = service;
+        this.cars = cars;
     }
 
-    @GetMapping("/{id}")
-    public Result<Car> getById(@PathVariable Long id) {
-        return Result.success(carService.getById(id));
+    @GetMapping("/car")
+    public Result<List<Car>> getAll(@RequestParam(required=false) LocalDateTime start,
+                                    @RequestParam(required=false) LocalDateTime end) {
+        List<Car> list = service.available(start,end);
+        list.forEach(car -> car.plateNumber = null);
+        return Result.success(list);
+    }
+
+    @GetMapping("/car/{key}")
+    public Result<Car> detail(@PathVariable String key) {
+        Car car = service.get(key);
+        car.plateNumber = null;
+        return Result.success(car);
+    }
+
+    @GetMapping("/store")
+    public Result<List<Store>> stores() {
+        return Result.success(cars.stores());
     }
 }

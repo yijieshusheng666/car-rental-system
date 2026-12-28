@@ -1,52 +1,50 @@
 package org.hnit.cardemo.controller;
 
+import org.hnit.cardemo.common.*;
+import org.hnit.cardemo.entity.*;
+import org.hnit.cardemo.mapper.*;
+import org.hnit.cardemo.service.*;
+import org.springframework.web.bind.annotation.*;
 import java.util.List;
-
-import org.hnit.cardemo.common.Result;
-import org.hnit.cardemo.entity.Review;
-import org.hnit.cardemo.service.ReviewService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import static org.hnit.cardemo.common.ApiException.*;
 
 @RestController
 @RequestMapping("/api/review")
-@CrossOrigin(origins = "*", allowCredentials = "false")
 public class ReviewController {
+    private final Access access;
+    private final ReviewMapper reviews;
+    private final ReviewService service;
 
-    @Autowired
-    private ReviewService reviewService;
+    public ReviewController(Access access, ReviewMapper reviews, ReviewService service) {
+        this.access = access;
+        this.reviews = reviews;
+        this.service = service;
+    }
 
     @PostMapping
-    public Result<?> addReview(@RequestBody Review review) {
-        reviewService.addReview(review);
-        return Result.success("评价提交成功");
+    public Result<Void> add(@RequestBody Review review) {
+        service.add(review,access.user());
+        return Result.success();
     }
 
     @GetMapping
-    public Result<List<Review>> getAllReviews() {
-        return Result.success(reviewService.getAllReviews());
+    public Result<List<Review>> all(@RequestParam(required=false) Long carId) {
+        List<Review> list = reviews.selectAll(carId);
+        list.forEach(review -> review.orderId = null);
+        return Result.success(list);
     }
 
     @GetMapping("/user/{userId}")
-    public Result<List<Review>> getByUserId(@PathVariable Long userId) {
-        return Result.success(reviewService.getReviewsByUserId(userId));
+    public Result<List<Review>> mine(@PathVariable long userId) {
+        access.owner(userId);
+        return Result.success(reviews.selectByUserId(userId));
     }
 
     @GetMapping("/order/{orderId}")
-    public Result<Review> getByOrderId(@PathVariable Long orderId) {
-        return Result.success(reviewService.getReviewByOrderId(orderId));
-    }
-
-    @DeleteMapping("/{id}")
-    public Result<?> deleteReview(@PathVariable Long id) {
-        reviewService.deleteReview(id);
-        return Result.success("删除成功");
+    public Result<Review> byOrder(@PathVariable long orderId) {
+        User user = access.user();
+        Review review = reviews.selectByOrderId(orderId);
+        if (review != null && !user.id.equals(review.userId)) throw new ApiException(403, "无权查看此订单");
+        return Result.success(review);
     }
 }

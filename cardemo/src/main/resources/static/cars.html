@@ -1,429 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>易租车 - 全部车型</title>
-    <link rel="stylesheet" href="css/portal.css">
-    <style>
-        .filter-card { padding: 24px 28px; margin-bottom: 24px; }
-        .filter-row { display: flex; align-items: flex-start; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
-        .filter-row:last-child { border-bottom: 0; padding-bottom: 0; }
-        .filter-row:first-child { padding-top: 0; }
-        .filter-label { width: 72px; flex: none; font-size: 14px; color: var(--t3); padding-top: 5px; }
-        .filter-opts { display: flex; flex-wrap: wrap; gap: 10px; flex: 1; }
-
-        .filter-opts .chip { height: 32px; padding: 0 16px; font-size: 13px; }
-
-        .search-inline { display: flex; gap: 12px; align-items: center; flex: 1; }
-        .search-inline .input { height: 40px; max-width: 320px; }
-
-        .results-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
-        .results-count { font-size: 15px; color: var(--t2); }
-        .results-count strong { color: var(--price); font-size: 20px; font-weight: 700; margin: 0 2px; }
-        .sort-group { display: flex; align-items: center; gap: 10px; }
-        .sort-group .label { font-size: 14px; color: var(--t2); }
-
-        .cars-list { display: flex; flex-direction: column; gap: 20px; }
-
-        .car-features { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
-        .car-features .pill .ico { color: var(--ok); }
-
-        .pagination { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 40px; }
-        .page-btn {
-            min-width: 40px;
-            height: 40px;
-            padding: 0 12px;
-            border: 1px solid var(--line);
-            border-radius: var(--r-sm);
-            background: #fff;
-            color: var(--t2);
-            font-size: 14px;
-            transition: all .2s;
-        }
-        .page-btn:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); }
-        .page-btn.active { background: var(--yellow); border-color: var(--yellow); color: #333; font-weight: 600; }
-        .page-btn:disabled { opacity: .45; cursor: not-allowed; }
-        .page-dots { color: var(--t4); padding: 0 4px; }
-
-        .cond-bar { margin-bottom: 20px; }
-    </style>
-</head>
-<body data-nav="cars">
-<script src="js/portal.js"></script>
-
-<section class="page-head">
-    <div class="container">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>全部车型 · 易租车</title>
+    <link rel="stylesheet" href="css/portal.css" />
+    <link rel="icon" href="image/brand.svg" />
+    <script type="module" src="js/catalog.js"></script>
+  </head>
+  <body data-page="cars">
+    <header id="header"></header>
+    <main>
+      <div class="wrap">
+        <div class="crumb"><a href="index.html">首页</a> / 全部车型</div>
         <h1>全部车型</h1>
-        <p>精选优质车源，满足您的出行需求</p>
-    </div>
-</section>
-
-<div class="crumb">
-    <a href="index.html">首页</a><span class="sep">/</span><span>全部车型</span>
-</div>
-
-<div class="page-body">
-    <div class="container">
-
-        <div class="notice cond-bar" id="condBar" style="display:none;">
-            <span id="condIcon"></span>
-            <span id="condText"></span>
+        <p class="subtitle">精选优质车源，满足您的出行需求</p>
+        <div class="row" id="trip" hidden></div>
+        <section class="panel filters">
+          <div id="filters"></div>
+          <form id="search" class="row">
+            <input
+              type="search"
+              id="keyword"
+              placeholder="搜索车型 / 品牌，例如：卡罗拉"
+              aria-label="搜索车型或品牌"
+            />
+            <button class="btn">搜索</button><button type="reset" class="btn light">重置筛选</button>
+          </form>
+        </section>
+        <div class="row result-bar">
+          <span id="count" role="status"></span>
+          <label
+            >排序
+            <select id="sort">
+              <option value="">推荐</option>
+              <option value="1">价格从低到高</option>
+              <option value="-1">价格从高到低</option>
+              <option value="rating">评分最高</option>
+            </select></label
+          >
         </div>
-
-        <!-- 筛选条件 -->
-        <div class="card filter-card">
-            <div class="filter-row">
-                <div class="filter-label">车型</div>
-                <div class="filter-opts" id="typeFilter">
-                    <button class="chip active" data-type="all">全部</button>
-                    <button class="chip" data-type="economy">经济型</button>
-                    <button class="chip" data-type="suv">SUV</button>
-                    <button class="chip" data-type="mpv">MPV</button>
-                    <button class="chip" data-type="business">商务型</button>
-                    <button class="chip" data-type="luxury">豪华型</button>
-                </div>
-            </div>
-            <div class="filter-row">
-                <div class="filter-label">价格</div>
-                <div class="filter-opts" id="priceFilter">
-                    <button class="chip active" data-price="all">不限</button>
-                    <button class="chip" data-price="0-100">100 元以下</button>
-                    <button class="chip" data-price="100-200">100 - 200 元</button>
-                    <button class="chip" data-price="200-300">200 - 300 元</button>
-                    <button class="chip" data-price="300-500">300 - 500 元</button>
-                    <button class="chip" data-price="500-9999">500 元以上</button>
-                </div>
-            </div>
-            <div class="filter-row">
-                <div class="filter-label">座位数</div>
-                <div class="filter-opts" id="seatFilter">
-                    <button class="chip active" data-seats="all">全部</button>
-                    <button class="chip" data-seats="2">2 座</button>
-                    <button class="chip" data-seats="5">5 座</button>
-                    <button class="chip" data-seats="7">7 座</button>
-                    <button class="chip" data-seats="9">9 座</button>
-                </div>
-            </div>
-            <div class="filter-row">
-                <div class="filter-label">变速箱</div>
-                <div class="filter-opts" id="gearFilter">
-                    <button class="chip active" data-gear="all">全部</button>
-                    <button class="chip" data-gear="auto">自动挡</button>
-                    <button class="chip" data-gear="manual">手动挡</button>
-                </div>
-            </div>
-            <div class="filter-row">
-                <div class="filter-label">品牌</div>
-                <div class="filter-opts" id="brandFilter">
-                    <button class="chip" data-brand="toyota">丰田</button>
-                    <button class="chip" data-brand="honda">本田</button>
-                    <button class="chip" data-brand="vw">大众</button>
-                    <button class="chip" data-brand="bmw">宝马</button>
-                    <button class="chip" data-brand="benz">奔驰</button>
-                    <button class="chip" data-brand="audi">奥迪</button>
-                    <button class="chip" data-brand="buick">别克</button>
-                </div>
-            </div>
-            <div class="filter-row">
-                <div class="filter-label">关键词</div>
-                <div class="search-inline">
-                    <input type="text" class="input" id="keyword" placeholder="搜索车型 / 品牌，例如：卡罗拉">
-                    <button class="btn btn-yellow" id="searchBtn">搜索</button>
-                    <button class="btn btn-soft" id="resetBtn">重置筛选</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- 结果 -->
-        <div class="results-bar">
-            <div class="results-count">共找到 <strong id="carCount">0</strong> 辆可用车辆</div>
-            <div class="sort-group">
-                <span class="label">排序：</span>
-                <button class="chip active" data-sort="default">推荐</button>
-                <button class="chip" data-sort="price-asc">价格从低到高</button>
-                <button class="chip" data-sort="price-desc">价格从高到低</button>
-                <button class="chip" data-sort="rating">评分优先</button>
-            </div>
-        </div>
-
-        <div class="cars-list" id="carsList"></div>
-
-        <div class="empty" id="noResults" style="display:none;">
-            <span id="emptyIcon"></span>
-            <p>没有找到符合条件的车辆</p>
-            <p class="hint">请尝试调整筛选条件或清空关键词</p>
-        </div>
-
-        <div class="pagination" id="pagination"></div>
-    </div>
-</div>
-
-<script>
-    const $ = (id) => document.getElementById(id);
-    const CAR_IMG = {
-        economy: 'image/car-economy.svg',
-        suv: 'image/car-suv.svg',
-        business: 'image/car-business.svg',
-        luxury: 'image/car-luxury.svg',
-        mpv: 'image/car-mpv.svg'
-    };
-    const TYPE_NAME = { economy: '经济型', suv: 'SUV', mpv: 'MPV', business: '商务型', luxury: '豪华型' };
-    const BRAND_NAME = { toyota: '丰田', honda: '本田', vw: '大众', bmw: '宝马', benz: '奔驰', audi: '奥迪', buick: '别克' };
-
-    $('emptyIcon').innerHTML = Portal.icon('search', 40);
-    $('condIcon').innerHTML = Portal.icon('info', 16);
-
-    const carData = [
-        { name: '丰田卡罗拉', type: 'economy', price: 128, seats: 5, transmission: 'auto', brand: 'toyota', rating: 4.8, year: '2022款', engine: '1.2T', tags: ['热销', '今日特惠'], features: ['免费取消', '含基本保险', '支持自驾'], carKey: 'corolla' },
-        { name: '本田CR-V', type: 'suv', price: 268, seats: 5, transmission: 'auto', brand: 'honda', rating: 4.9, year: '2023款', engine: '1.5T', tags: ['SUV', '热门'], features: ['全景天窗', '含全险', '自驾游首选'], carKey: 'crv' },
-        { name: '大众帕萨特', type: 'business', price: 238, seats: 5, transmission: 'auto', brand: 'vw', rating: 4.7, year: '2022款', engine: '2.0T', tags: ['商务', '限时优惠'], features: ['商务接待', '高端配置', '舒适体验'], carKey: 'passat' },
-        { name: '宝马5系', type: 'luxury', price: 688, seats: 5, transmission: 'auto', brand: 'bmw', rating: 4.9, year: '2023款', engine: '2.0T', tags: ['豪华', '新上'], features: ['360°全景影像', '豪华内饰', '运动模式'], carKey: 'bmw5' },
-        { name: '别克GL8', type: 'mpv', price: 388, seats: 7, transmission: 'auto', brand: 'buick', rating: 4.8, year: '2023款', engine: '2.0T', tags: ['MPV', '家庭出游'], features: ['空间宽敞', '电动侧滑门', '家庭出行首选'], carKey: 'gl8' },
-        { name: '奔驰C级', type: 'luxury', price: 588, seats: 5, transmission: 'auto', brand: 'benz', rating: 4.8, year: '2023款', engine: '1.5T+48V', tags: ['豪华', '限时优惠'], features: ['柏林之声音响', '氛围灯', '豪华内饰'], carKey: 'benzc' },
-        { name: '奥迪A6L', type: 'business', price: 458, seats: 5, transmission: 'auto', brand: 'audi', rating: 4.7, year: '2022款', engine: '2.0T', tags: ['商务座驾'], features: ['quattro四驱', '虚拟座舱', '商务首选'], carKey: 'audiA6' },
-        { name: '丰田凯美瑞', type: 'economy', price: 168, seats: 5, transmission: 'auto', brand: 'toyota', rating: 4.6, year: '2022款', engine: '2.0L', tags: ['省油'], features: ['油耗低', '保养便宜', '家用首选'], carKey: 'camry' },
-        { name: '本田雅阁', type: 'economy', price: 188, seats: 5, transmission: 'auto', brand: 'honda', rating: 4.7, year: '2023款', engine: '1.5T', tags: ['新款'], features: ['运动外观', '操控优秀', '油耗低'], carKey: 'accord' },
-        { name: '大众途观L', type: 'suv', price: 298, seats: 5, transmission: 'auto', brand: 'vw', rating: 4.6, year: '2022款', engine: '2.0T', tags: ['热销SUV'], features: ['空间大', '全景天窗', '四驱可选'], carKey: 'tiguan' },
-        { name: '丰田RAV4', type: 'suv', price: 258, seats: 5, transmission: 'auto', brand: 'toyota', rating: 4.7, year: '2023款', engine: '2.0L', tags: ['新款'], features: ['越野能力强', '丰田品质', '保值率高'], carKey: 'rav4' },
-        { name: '本田奥德赛', type: 'mpv', price: 338, seats: 7, transmission: 'auto', brand: 'honda', rating: 4.6, year: '2022款', engine: '2.0L混动', tags: ['家用MPV'], features: ['混动省油', '空间灵活', '电动门'], carKey: 'odyssey' },
-        { name: '宝马X3', type: 'suv', price: 528, seats: 5, transmission: 'auto', brand: 'bmw', rating: 4.8, year: '2023款', engine: '2.0T', tags: ['豪华SUV'], features: ['xDrive四驱', '豪华内饰', '操控之王'], carKey: 'bmwX3' },
-        { name: '奔驰GLC', type: 'suv', price: 568, seats: 5, transmission: 'auto', brand: 'benz', rating: 4.8, year: '2023款', engine: '2.0T', tags: ['热销'], features: ['4MATIC四驱', '豪华座舱', '舒适悬架'], carKey: 'glc' },
-        { name: '大众迈腾', type: 'business', price: 208, seats: 5, transmission: 'auto', brand: 'vw', rating: 4.5, year: '2021款', engine: '2.0T', tags: ['商务经典'], features: ['空间宽敞', '德国品质', '商务出行'], carKey: 'magotan' },
-        { name: '丰田汉兰达', type: 'suv', price: 358, seats: 7, transmission: 'auto', brand: 'toyota', rating: 4.7, year: '2023款', engine: '2.5L混动', tags: ['7座SUV', '混动'], features: ['7座大空间', '混动省油', '家用之王'], carKey: 'highlander' },
-        { name: '别克君威', type: 'economy', price: 148, seats: 5, transmission: 'auto', brand: 'buick', rating: 4.3, year: '2021款', engine: '1.5T', tags: ['特价'], features: ['性价比高', '美系舒适', '安静'], carKey: 'regal' },
-        { name: '奥迪Q5L', type: 'suv', price: 498, seats: 5, transmission: 'auto', brand: 'audi', rating: 4.7, year: '2023款', engine: '2.0T', tags: ['加长版'], features: ['quattro四驱', '加长轴距', '科技座舱'], carKey: 'q5l' },
-        { name: '宝马3系', type: 'luxury', price: 438, seats: 5, transmission: 'auto', brand: 'bmw', rating: 4.7, year: '2023款', engine: '2.0T', tags: ['操控之王'], features: ['运动调教', '豪华品牌', '驾驶乐趣'], carKey: 'bmw3' },
-        { name: '丰田塞纳', type: 'mpv', price: 398, seats: 7, transmission: 'auto', brand: 'toyota', rating: 4.7, year: '2023款', engine: '2.5L混动', tags: ['进口MPV'], features: ['超大空间', '混动省油', '家庭出游'], carKey: 'sienna' },
-        { name: '本田飞度', type: 'economy', price: 88, seats: 5, transmission: 'auto', brand: 'honda', rating: 4.2, year: '2021款', engine: '1.5L', tags: ['超值'], features: ['油耗极低', '灵活小巧', '城市代步'], carKey: 'fit' },
-        { name: '大众高尔夫', type: 'economy', price: 158, seats: 5, transmission: 'auto', brand: 'vw', rating: 4.5, year: '2022款', engine: '1.4T', tags: ['经典小钢炮'], features: ['动力充沛', '操控灵活', '经典设计'], carKey: 'golf' },
-        { name: '奔驰E级', type: 'luxury', price: 788, seats: 5, transmission: 'auto', brand: 'benz', rating: 4.9, year: '2023款', engine: '2.0T', tags: ['行政座驾', '新款'], features: ['柏林之声', '行政后排', '豪华标杆'], carKey: 'benze' },
-        { name: '奥迪A4L', type: 'luxury', price: 368, seats: 5, transmission: 'auto', brand: 'audi', rating: 4.6, year: '2022款', engine: '2.0T', tags: ['科技感'], features: ['虚拟座舱', 'quattro可选', '年轻时尚'], carKey: 'audiA4' },
-        { name: '别克昂科威', type: 'suv', price: 278, seats: 5, transmission: 'auto', brand: 'buick', rating: 4.4, year: '2022款', engine: '2.0T', tags: ['美系SUV'], features: ['美式舒适', '静音效果好', '空间宽敞'], carKey: 'envision' }
-    ];
-
-    /* ---------- 状态 ---------- */
-    let currentType = 'all';
-    let currentPriceRange = 'all';
-    let currentSeats = 'all';
-    let currentTransmission = 'all';
-    let currentBrands = [];
-    let currentKeyword = '';
-    let currentPage = 1;
-    const itemsPerPage = 5;
-
-    /* ---------- 渲染 ---------- */
-    function createCarHTML(car) {
-        const tagsHTML = car.tags.map(t => `<span class="pill pill-yellow">${t}</span>`).join('');
-        const featuresHTML = car.features.map(f => `<span class="pill">${Portal.icon('check', 13)}${f}</span>`).join('');
-        const gear = car.transmission === 'auto' ? '自动挡' : '手动挡';
-        return `<article class="car-row" data-type="${car.type}" data-price="${car.price}" data-seats="${car.seats}" data-transmission="${car.transmission}" data-brand="${car.brand}" data-rating="${car.rating}" data-name="${car.name}">
-                <a class="car-thumb" href="detail.html?car=${car.carKey}">
-                    <img src="${CAR_IMG[car.type]}" alt="${car.name}">
-                </a>
-                <div class="car-body">
-                    <div class="row-between">
-                        <a class="car-name" href="detail.html?car=${car.carKey}">${car.name}</a>
-                        <div class="row" style="gap:8px;">${tagsHTML}</div>
-                    </div>
-                    <div class="car-meta">
-                        <span>${Portal.icon('star', 14)} ${car.rating} 分</span>
-                        <span>${Portal.icon('calendar', 14)} ${car.year}</span>
-                        <span>${Portal.icon('gauge', 14)} ${car.engine} · ${gear}</span>
-                        <span>${Portal.icon('users', 14)} ${car.seats} 座</span>
-                        <span>${Portal.icon('tag', 14)} ${TYPE_NAME[car.type]}</span>
-                    </div>
-                    <div class="car-features">${featuresHTML}</div>
-                    <div class="car-foot">
-                        <div class="price price-lg">¥${car.price}<small>/天</small></div>
-                        <div class="row">
-                            <a class="btn" href="detail.html?car=${car.carKey}">查看详情</a>
-                            <a class="btn btn-yellow" href="booking.html?car=${car.carKey}">立即预订</a>
-                        </div>
-                    </div>
-                </div>
-            </article>`;
-    }
-
-    function renderAllCars() {
-        $('carsList').innerHTML = carData.map(createCarHTML).join('');
-    }
-
-    function getVisibleCars() {
-        const visible = [];
-        document.querySelectorAll('.car-row').forEach(car => {
-            const type = car.dataset.type;
-            const price = parseInt(car.dataset.price, 10);
-            const seats = parseInt(car.dataset.seats, 10);
-            const transmission = car.dataset.transmission;
-            const brand = car.dataset.brand;
-
-            let show = true;
-            if (currentType !== 'all' && type !== currentType) show = false;
-            if (currentPriceRange !== 'all') {
-                const [min, max] = currentPriceRange.split('-').map(Number);
-                if (price < min || price > max) show = false;
-            }
-            if (currentSeats !== 'all' && seats !== parseInt(currentSeats, 10)) show = false;
-            if (currentTransmission !== 'all' && transmission !== currentTransmission) show = false;
-            if (currentBrands.length > 0 && !currentBrands.includes(brand)) show = false;
-            if (currentKeyword) {
-                const kw = currentKeyword.toLowerCase();
-                const searchData = (car.dataset.name || '').toLowerCase() + ' ' +
-                    (BRAND_NAME[brand] || brand).toLowerCase() + ' ' + type.toLowerCase() + ' ' +
-                    (TYPE_NAME[type] || '').toLowerCase();
-                if (!searchData.includes(kw)) show = false;
-            }
-            if (show) visible.push(car);
-        });
-        return visible;
-    }
-
-    function showPage(page, visibleCars) {
-        document.querySelectorAll('.car-row').forEach(c => c.classList.add('hidden'));
-        const start = (page - 1) * itemsPerPage;
-        visibleCars.slice(start, start + itemsPerPage).forEach(c => c.classList.remove('hidden'));
-
-        $('carCount').textContent = visibleCars.length;
-        $('noResults').style.display = visibleCars.length === 0 ? 'block' : 'none';
-        updatePagination(visibleCars.length);
-    }
-
-    function updatePagination(totalCount) {
-        const totalPages = Math.ceil(totalCount / itemsPerPage);
-        const pagination = $('pagination');
-        if (totalPages <= 1) { pagination.innerHTML = ''; return; }
-
-        let html = `<button class="page-btn" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>上一页</button>`;
-        if (totalPages <= 7) {
-            for (let i = 1; i <= totalPages; i++) {
-                html += `<button class="page-btn${i === currentPage ? ' active' : ''}" data-page="${i}">${i}</button>`;
-            }
-        } else {
-            html += `<button class="page-btn${currentPage === 1 ? ' active' : ''}" data-page="1">1</button>`;
-            if (currentPage > 3) html += '<span class="page-dots">...</span>';
-            for (let i = Math.max(2, currentPage - 1); i <= Math.min(totalPages - 1, currentPage + 1); i++) {
-                html += `<button class="page-btn${i === currentPage ? ' active' : ''}" data-page="${i}">${i}</button>`;
-            }
-            if (currentPage < totalPages - 2) html += '<span class="page-dots">...</span>';
-            html += `<button class="page-btn${currentPage === totalPages ? ' active' : ''}" data-page="${totalPages}">${totalPages}</button>`;
-        }
-        html += `<button class="page-btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>下一页</button>`;
-        pagination.innerHTML = html;
-
-        pagination.querySelectorAll('.page-btn').forEach(btn => {
-            btn.addEventListener('click', function () {
-                if (this.disabled) return;
-                const page = parseInt(this.dataset.page, 10);
-                if (page >= 1 && page <= totalPages) {
-                    currentPage = page;
-                    showPage(currentPage, getVisibleCars());
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
-            });
-        });
-    }
-
-    function applyFilters() {
-        currentPage = 1;
-        showPage(currentPage, getVisibleCars());
-    }
-
-    /* ---------- 交互绑定 ---------- */
-    function bindSingleChip(containerId, attr, onPick) {
-        document.querySelectorAll(`#${containerId} .chip`).forEach(btn => {
-            btn.addEventListener('click', function () {
-                document.querySelectorAll(`#${containerId} .chip`).forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-                onPick(this.dataset[attr]);
-                applyFilters();
-            });
-        });
-    }
-
-    bindSingleChip('typeFilter', 'type', v => currentType = v);
-    bindSingleChip('priceFilter', 'price', v => currentPriceRange = v);
-    bindSingleChip('seatFilter', 'seats', v => currentSeats = v);
-    bindSingleChip('gearFilter', 'gear', v => currentTransmission = v);
-
-    document.querySelectorAll('#brandFilter .chip').forEach(chip => {
-        chip.addEventListener('click', function () {
-            const brand = this.dataset.brand;
-            if (currentBrands.includes(brand)) {
-                currentBrands = currentBrands.filter(b => b !== brand);
-                this.classList.remove('active');
-            } else {
-                currentBrands.push(brand);
-                this.classList.add('active');
-            }
-            applyFilters();
-        });
-    });
-
-    document.querySelectorAll('.sort-group .chip').forEach(btn => {
-        btn.addEventListener('click', function () {
-            document.querySelectorAll('.sort-group .chip').forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-            const sortType = this.dataset.sort;
-            if (sortType === 'price-asc') carData.sort((a, b) => a.price - b.price);
-            else if (sortType === 'price-desc') carData.sort((a, b) => b.price - a.price);
-            else if (sortType === 'rating') carData.sort((a, b) => b.rating - a.rating);
-            renderAllCars();
-            applyFilters();
-        });
-    });
-
-    function doSearch() {
-        currentKeyword = $('keyword').value.trim();
-        applyFilters();
-    }
-    $('searchBtn').addEventListener('click', doSearch);
-    $('keyword').addEventListener('keypress', e => { if (e.key === 'Enter') doSearch(); });
-
-    $('resetBtn').addEventListener('click', function () {
-        currentType = 'all';
-        currentPriceRange = 'all';
-        currentSeats = 'all';
-        currentTransmission = 'all';
-        currentBrands = [];
-        currentKeyword = '';
-        $('keyword').value = '';
-        document.querySelectorAll('.filter-opts .chip').forEach(c => c.classList.remove('active'));
-        document.querySelector('#typeFilter .chip[data-type="all"]').classList.add('active');
-        document.querySelector('#priceFilter .chip[data-price="all"]').classList.add('active');
-        document.querySelector('#seatFilter .chip[data-seats="all"]').classList.add('active');
-        document.querySelector('#gearFilter .chip[data-gear="all"]').classList.add('active');
-        applyFilters();
-    });
-
-    /* ---------- 读取首页传来的用车条件 ---------- */
-    (function applyUrlParams() {
-        const params = new URLSearchParams(window.location.search);
-        const store = params.get('store');
-        const pickup = params.get('pickup');
-        const ret = params.get('return');
-        const city = params.get('city');
-        const type = params.get('type');
-
-        if (store || pickup || ret) {
-            const parts = [];
-            if (city) parts.push(city);
-            if (store) parts.push(store);
-            const fmt = (v) => v ? v.replace('T', ' ').slice(0, 16) : '';
-            let text = '用车条件：' + parts.join(' · ');
-            if (pickup || ret) text += `　取车 ${fmt(pickup)} → 还车 ${fmt(ret)}`;
-            $('condText').textContent = text;
-            $('condBar').style.display = 'flex';
-        }
-
-        if (type) {
-            const btn = document.querySelector(`#typeFilter .chip[data-type="${type}"]`);
-            if (btn) btn.click();
-        }
-    })();
-
-    renderAllCars();
-    applyFilters();
-</script>
-</body>
+        <div class="grid" id="grid"></div>
+        <div class="pager" id="pager"></div>
+      </div>
+    </main>
+    <footer id="footer"></footer>
+    <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+    <div id="notice" role="status" hidden></div>
+  </body>
 </html>
